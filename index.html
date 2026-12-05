@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4f5f8">
+<title>シフトメモ</title>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
+
+<style>
+:root {
+  --bg: #f4f5f8;
+  --ink: #172338;
+  --muted: #788398;
+  --blue: #2859d4;
+  --line: #e5e9ef;
+  --green: #17674f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.6 -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+main {
+  max-width: 620px;
+  margin: auto;
+  padding: 24px 16px 120px;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 28px;
+  letter-spacing: -1px;
+}
+
+h2 {
+  font-size: 19px;
+}
+
+small, .muted {
+  color: var(--muted);
+}
+
+.brand {
+  color: var(--blue);
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.hero {
+  background: #21375b;
+  color: white;
+  padding: 24px;
+  border: 0;
+}
+
+.hero small {
+  color: #bdcde7;
+}
+
+.hero strong {
+  font-size: 34px;
+  display: block;
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 15px;
+  background: #edf0f5;
+  color: var(--ink);
+  font-weight: 700;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .4;
+}
+
+.primary {
+  background: var(--blue);
+  color: white;
+}
+
+.light {
+  background: white;
+  color: #21375b;
+}
+
+.danger {
+  color: #b63846;
+  background: #fff0f1;
+}
+
+.full {
+  width: 100%;
+}
+
+input:not([type=file]):not([type=checkbox]),
+select, textarea {
+  width: 100%;
+  border: 1px solid #d9dfe8;
+  padding: 11px;
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font-size: 16px;
+  min-width: 0;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.weekline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 5px;
+  border-bottom: 1px solid var(--line);
+}
+
+.weekline:last-child {
+  border: 0;
+}
+
+.today {
+  background: #f0f4ff;
+  border-radius: 12px;
+}
+
+.daynum {
+  font-size: 19px;
+  font-weight: bold;
+  width: 48px;
+  flex-shrink: 0;
+}
+
+.daynum small {
+  display: block;
+  font-size: 11px;
+  font-weight: normal;
+}
+
+.shift {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.tag {
+  font-size: 11px;
+  background: #e9efff;
+  color: var(--blue);
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.off {
+  background: #e7f5ed;
+  color: var(--green);
+}
+
+.none {
+  background: #eef0f3;
+  color: var(--muted);
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  background: #ffffffef;
+  backdrop-filter: blur(15px);
+  border-top: 1px solid var(--line);
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  z-index: 10;
+}
+
+nav button {
+  background: none;
+  color: var(--muted);
+  flex: 1;
+  max-width: 150px;
+  padding: 7px 2px;
+  font-size: 11px;
+}
+
+nav button span {
+  display: block;
+  font-size: 23px;
+  line-height: 1.3;
+}
+
+nav button.active {
+  color: var(--blue);
+  background: #edf2ff;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 18px;
+}
+
+.calendar button {
+  padding: 5px 1px;
+  min-height: 70px;
+  min-width: 0;
+  background: #f4f5f8;
+  font-size: 14px;
+  overflow: hidden;
+}
+
+.calendar button span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: normal;
+  font-size: 10px;
+}
+
+.calendar button.work {
+  background: #e8efff;
+  color: var(--blue);
+}
+
+.calendar button.rest {
+  background: #e7f5ed;
+  color: var(--green);
+}
+
+.calendar button.current {
+  outline: 2px solid var(--blue);
+}
+
+.calhead {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 8px 0;
+}
+
+.upload {
+  display: block;
+  border: 2px dashed #b7c6e4;
+  background: #f5f8ff;
+  padding: 25px 10px;
+  color: var(--blue);
+  border-radius: 15px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.upload input {
+  display: none;
+}
+
+video {
+  width: 100%;
+  max-height: 350px;
+  border-radius: 12px;
+  background: #142033;
+}
+
+.photoWrap {
+  position: relative;
+  touch-action: none;
+  overflow: hidden;
+  border-radius: 10px;
+  line-height: 0;
+  background: #eee;
+}
+
+.photoWrap img {
+  width: 100%;
+  display: block;
+}
+
+.selection {
+  position: absolute;
+  border: 2px solid #2859d4;
+  background: #2859d420;
+  box-shadow: 0 0 0 2000px #0004;
+  pointer-events: none;
+}
+
+.guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed #2859d4;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.notice {
+  background: #fff6e0;
+  color: #795713;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.progress {
+  height: 8px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e5eaf2;
+}
+
+.progress div {
+  background: var(--blue);
+  width: 0%;
+  height: 100%;
+  transition: width .2s;
+}
+
+.review {
+  display: grid;
+  grid-template-columns: minmax(125px, 1fr) minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.review button {
+  padding: 5px;
+}
+
+dialog {
+  width: min(92vw, 450px);
+  border: 0;
+  border-radius: 22px;
+  padding: 22px;
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: #14203388;
+}
+
+.toast {
+  position: fixed;
+  bottom: 105px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #172338;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 12px;
+  z-index: 20;
+  text-align: center;
+  max-width: 90vw;
+}
+
+[hidden] {
+  display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<header class="header">
+  <div>
+    <div class="brand">MY SHIFT</div>
+    <h1>シフトメモ</h1>
+  </div>
+  <span class="tag" id="todayLabel"></span>
+</header>
+
+<!-- ホーム画面 -->
+
+<section id="home">
+
+  <div class="card hero">
+    <div class="row">
+      <h2>明日の勤務</h2>
+      <small id="tomDate"></small>
+    </div>
+    <strong id="tomShift">未登録</strong>
+    <p id="tomNote"></p>
+    <br>
+    <button class="light" id="editTomorrow">
+      確認・編集
+    </button>
+  </div>
+
+  <div class="card row">
+    <div>
+      <small>今日の勤務</small>
+      <h2 id="todayShift">未登録</h2>
+    </div>
+    <button id="editToday">編集</button>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <h2>今週の勤務</h2>
+      <small id="weekRange"></small>
+    </div>
+    <div id="weekList"></div>
+    <br>
+    <div class="row">
+      <small id="workCount"></small>
+      <small id="offCount"></small>
+    </div>
+  </div>
+
+  <button class="primary full" onclick="show('import')">
+    ＋ シフト表を読み取る
+  </button>
+
+</section>
+
+<!-- カレンダー -->
+
+<section id="calendar" hidden>
+
+  <div class="card">
+    <div class="row">
+      <button id="prev">‹</button>
+      <h2 id="monthTitle"></h2>
+      <button id="next">›</button>
+    </div>
+
+    <div class="calendar" id="cal"></div>
+
+    <br>
+    <small>日付をタップすると勤務を編集できます。</small>
+  </div>
+
+  <button class="full" id="goToday">
+    今月に戻る
+  </button>
+
+</section>
+
+<!-- 写真・動画読み取り -->
+
+<section id="import" hidden>
+
+  <div class="card stack">
+
+    <h2>シフト表を読み取る</h2>
+
+    <p class="muted">
+      写真や画面収録から勤務を登録できます。
+    </p>
+
+    <label class="upload">
+      ＋ 写真・動画を選択
+      <input
+        type="file"
+        id="file"
+        accept="image/*,video/*,.mov,.mp4"
+      >
+    </label>
+
+    <div id="videoArea" class="stack" hidden>
+
+      <video id="video" controls playsinline preload="metadata"></video>
+
+      <button id="capture" class="full">
+        この場面を取り込む
+      </button>
+
+      <small id="frameInfo">
+        動画を停止して、文字が鮮明な場面を取り込んでください。
+      </small>
+
+    </div>
+
+    <div id="photoArea" hidden>
+
+      <div class="photoWrap" id="photoWrap">
+        <img id="photo" alt="勤務シフト表">
+        <div id="selection" class="selection" hidden></div>
+      </div>
+
+      <br>
+
+      <div class="row">
+        <small>指で自分の勤務欄を囲む</small>
+        <button id="resetCrop">リセット</button>
+      </div>
+
+    </div>
+
+    <label>
+      シフト表の形式
+
+      <select id="mode">
+        <option value="grid">
+          横並びの勤務表
+        </option>
+        <option value="text">
+          日付ごとの縦一覧
+        </option>
+      </select>
+    </label>
+
+    <div id="gridFields" class="stack">
+
+      <p class="notice">
+        自分の勤務欄だけを囲んでください。
+        氏名や日付見出しは含めず、最初の日から最後の日まで選択してください。
+        等幅の列に対応しています。
+      </p>
+
+      <div class="fields">
+
+        <label>
+          最初の日
+          <input type="date" id="startDate">
+        </label>
+
+        <label>
+          読み取る日数
+          <input type="number" id="numDays" min="1" max="31" value="7">
+        </label>
+
+      </div>
+
+    </div>
+
+    <div id="textFields" hidden>
+
+      <label>
+        対象年月
+        <input type="month" id="targetMonth">
+      </label>
+
+    </div>
+
+    <button class="primary full" id="scan" disabled>
+      読み取り開始
+    </button>
+
+    <div id="autoArea" class="stack" hidden>
+
+      <button class="full" id="autoScan" disabled>
+        動画をまとめて読み取る
+      </button>
+
+      <small>
+        縦一覧専用です。動画から最大12場面を抽出して読み取ります。
+      </small>
+
+    </div>
+
+    <button class="full danger" id="cancelScan" hidden>
+      読み取り中止
+    </button>
+
+    <div id="progressArea" hidden>
+      <div class="progress">
+        <div id="bar"></div>
+      </div>
+      <small id="status"></small>
+    </div>
+
+    <small>
+      写真・動画は端末のブラウザ内で処理します。
+      OCR機能の取得にはインターネット接続が必要です。
+    </small>
+
+  </div>
+
+  <div class="card stack">
+
+    <h2>読み取り結果</h2>
+
+    <div id="rawArea" hidden>
+
+      <label>
+        認識した文字
+        <textarea id="raw" rows="5"></textarea>
+      </label>
+
+      <br>
+
+      <button class="full" id="parse">
+        文字から日付を再抽出
+      </button>
+
+    </div>
+
+    <small>
+      日付と勤務内容を確認し、間違いがあれば修正してください。
+    </small>
+
+    <div id="review"></div>
+
+    <button class="full" id="addRow">
+      ＋ 日付を追加
+    </button>
+
+    <label>
+      <input type="checkbox" id="confirmed">
+      元の勤務表と照合しました
+    </label>
+
+    <button class="primary full" id="saveRows" disabled>
+      勤務を保存する
+    </button>
+
+  </div>
+
+</section>
+
+<!-- 設定 -->
+
+<section id="settings" hidden>
+
+  <div class="card stack">
+
+    <h2>勤務記号の設定</h2>
+
+    <small>
+      職場独自の勤務記号を勤務時間に変換できます。
+    </small>
+
+    <div id="codes"></div>
+
+    <div class="fields">
+
+      <label>
+        勤務記号
+        <input id="codeKey" placeholder="A">
+      </label>
+
+      <label>
+        勤務時間・内容
+        <input id="codeValue" placeholder="9:00〜18:00">
+      </label>
+
+    </div>
+
+    <button class="primary full" id="addCode">
+      記号を登録する
+    </button>
+
+  </div>
+
+  <div class="card stack">
+
+    <h2>データ管理</h2>
+
+    <small>
+      勤務情報はこの端末に保存されます。
+      端末変更に備えてバックアップできます。
+    </small>
+
+    <button id="backup">
+      バックアップを書き出す
+    </button>
+
+    <label class="upload">
+      バックアップを読み込む
+      <input type="file" id="restore" accept=".json,application/json">
+    </label>
+
+    <button class="danger" id="clearAll">
+      勤務データを全削除
+    </button>
+
+  </div>
+
+</section>
+
+</main>
+
+<!-- 下部メニュー -->
+
+<nav>
+
+  <button data-tab="home" class="active">
+    <span>⌂</span>
+    ホーム
+  </button>
+
+  <button data-tab="calendar">
+    <span>▦</span>
+    カレンダー
+  </button>
+
+  <button data-tab="import">
+    <span>＋</span>
+    写真・動画
+  </button>
+
+  <button data-tab="settings">
+    <span>⚙</span>
+    設定
+  </button>
+
+</nav>
+
+<!-- 勤務編集 -->
+
+<dialog id="editDialog">
+
+  <form id="editForm" class="stack">
+
+    <div class="row">
+      <h2 id="editTitle"></h2>
+      <button type="button" id="closeEdit">
+        閉じる
+      </button>
+    </div>
+
+    <label>
+      勤務内容
+      <input id="editValue" placeholder="9:00〜18:00 / 休み">
+    </label>
+
+    <div class="row">
+      <button type="button" id="offBtn">
+        休み
+      </button>
+      <button type="button" class="danger" id="clearDay">
+        未登録にする
+      </button>
+    </div>
+
+    <button type="submit" class="primary full">
+      保存
+    </button>
+
+  </form>
+
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const STORAGE_KEY = "my-shift-v1";
+
+let store = {
+  shifts: {},
+  codes: {}
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if (saved && saved.shifts && saved.codes) {
+    store = saved;
+  }
+} catch {}
+
+let rows = [];
+let editKey = "";
+let crop = null;
+let anchor = null;
+let worker = null;
+let busy = false;
+let scanID = 0;
+
+let videoMode = false;
+let mediaURL = "";
+let photoReady = false;
+
+const vid = $("video");
+
+const weekdays = [
+  "日", "月", "火", "水", "木", "金", "土"
+];
+
+const pad = n => String(n).padStart(2, "0");
+
+function now() {
+  return new Date();
+}
+
+function key(d) {
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+function date(s) {
+  const [y,m,d] = s.split("-").map(Number);
+  return new Date(y,m-1,d,12);
+}
+
+function add(d,n) {
+  const r = new Date(d);
+  r.setDate(r.getDate()+n);
+  return r;
+}
+
+function fmt(d) {
+  return `${d.getMonth()+1}/${d.getDate()} (${weekdays[d.getDay()]})`;
+}
+
+function valid(s) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) && key(date(s)) === s;
+}
+
+function clean(s) {
+  return String(s ?? "").normalize("NFKC").trim();
+}
+
+function resolve(s) {
+  const t = clean(s);
+  return Object.hasOwn(store.codes,t)
+    ? store.codes[t]
+    : t;
+}
+
+function isOff(s) {
+  return /^(休|休み|休日|公休|有休|有給|有給休暇|OFF|オフ|非番|×)$/i.test(resolve(s));
+}
+
+function value(k) {
+  return resolve(store.shifts[k] || "");
+}
+
+function el(tag,text,cls) {
+  const node = document.createElement(tag);
+
+  if (text !== undefined) {
+    node.textContent = text;
+  }
+
+  if (cls) {
+    node.className = cls;
+  }
+
+  return node;
+}
+
+function toast(s) {
+  $("toast").textContent = s;
+  $("toast").hidden = false;
+
+  clearTimeout(toast.timer);
+
+  toast.timer = setTimeout(() => {
+    $("toast").hidden = true;
+  }, 3000);
+}
+
+function persist() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(store)
+    );
+    return true;
+  } catch {
+    toast("端末に保存できませんでした");
+    return false;
+  }
+}
+
+let month = new Date(
+  now().getFullYear(),
+  now().getMonth(),
+  1,
+  12
+);
+
+$("startDate").value = key(month);
+$("targetMonth").value = key(now()).slice(0,7);
+
+// ホーム画面の更新
+
+function render() {
+
+  const today = now();
+  const tomorrow = add(today,1);
+
+  const t = value(key(tomorrow));
+
+  $("todayLabel").textContent = fmt(today);
+  $("tomDate").textContent = fmt(tomorrow);
+
+  $("tomShift").textContent = t
+    ? isOff(t) ? "お休み" : t
+    : "未登録";
+
+  $("tomNote").textContent = t
+    ? isOff(t) ? "明日は勤務なし" : "登録済みの勤務"
+    : "シフト表を読み取って登録してください";
+
+  $("todayShift").textContent =
+    value(key(today)) || "未登録";
+
+  const monday = add(
+    today,
+    -((today.getDay()+6)%7)
+  );
+
+  const sunday = add(monday,6);
+
+  $("weekRange").textContent =
+    `${monday.getMonth()+1}/${monday.getDate()} 〜 ${sunday.getMonth()+1}/${sunday.getDate()}`;
+
+  $("weekList").replaceChildren();
+
+  let work = 0;
+  let off = 0;
+
+  for (let i=0; i<7; i++) {
+
+    const d = add(monday,i);
+    const k = key(d);
+    const v = value(k);
+
+    const line = el(
+      "div",
+      undefined,
+      "weekline" + (k === key(today) ? " today" : "")
+    );
+
+    const num = el("div",d.getDate(),"daynum");
+
+    num.append(
+      el("small",weekdays[d.getDay()]+"曜日")
+    );
+
+    const text = el(
+      "div",
+      v || "未登録",
+      "shift"
+    );
+
+    const tag = el(
+      "span",
+      !v ? "未登録" : isOff(v) ? "休日" : "勤務",
+      "tag " + (!v ? "none" : isOff(v) ? "off" : "")
+    );
+
+    const button = el("button","›");
+
+    button.onclick = () => edit(k);
+
+    line.append(num,text,tag,button);
+
+    $("weekList").append(line);
+
+    if(v) {
+      if(isOff(v)) off++;
+      else work++;
+    }
+  }
+
+  $("workCount").textContent = `勤務 ${work}日`;
+  $("offCount").textContent = `休日 ${off}日`;
+
+  renderCalendar();
+  renderCodes();
+}
+
+// カレンダー
+
+function renderCalendar() {
+
+  const cal = $("cal");
+  cal.replaceChildren();
+
+  $("monthTitle").textContent =
+    `${month.getFullYear()}年 ${month.getMonth()+1}月`;
+
+  for(const w of ["月","火","水","木","金","土","日"]) {
+    cal.append(el("div",w,"calhead"));
+  }
+
+  const first = new Date(
+    month.getFullYear(),
+    month.getMonth(),
+    1,
+    12
+  );
+
+  const count = new Date(
+    month.getFullYear(),
+    month.getMonth()+1,
+    0
+  ).getDate();
+
+  for(let i=0; i<(first.getDay()+6)%7; i++) {
+    cal.append(el("div"));
+  }
+
+  for(let i=1; i<=count; i++) {
+
+    const d = add(first,i-1);
+    const k = key(d);
+    const v = value(k);
+
+    const b = el(
+      "button",
+      i,
+      (v ? isOff(v) ? "rest" : "work" : "") +
+      (k === key(now()) ? " current" : "")
+    );
+
+    b.append(el("span",v || "—"));
+
+    b.onclick = () => edit(k);
+
+    cal.append(b);
+  }
+}
+
+$("prev").onclick = () => {
+  month.setMonth(month.getMonth()-1);
+  renderCalendar();
+};
+
+$("next").onclick = () => {
+  month.setMonth(month.getMonth()+1);
+  renderCalendar();
+};
+
+$("goToday").onclick = () => {
+  month = new Date(
+    now().getFullYear(),
+    now().getMonth(),
+    1,
+    12
+  );
+  renderCalendar();
+};
+
+// 画面切り替え
+
+function show(id) {
+
+  for(const tab of [
+    "home","calendar","import","settings"
+  ]) {
+    $(tab).hidden = tab !== id;
+  }
+
+  document.querySelectorAll("[data-tab]").forEach(b => {
+    b.classList.toggle(
+      "active",
+      b.dataset.tab === id
+    );
+  });
+
+  render();
+  window.scrollTo(0,0);
+}
+
+document.querySelectorAll("[data-tab]").forEach(b => {
+  b.onclick = () => show(b.dataset.tab);
+});
+
+// 手動編集
+
+function edit(k) {
+
+  editKey = k;
+
+  $("editTitle").textContent =
+    fmt(date(k)) + " の勤務";
+
+  $("editValue").value =
+    store.shifts[k] || "";
+
+  $("editDialog").showModal();
+}
+
+$("editTomorrow").onclick = () => {
+  edit(key(add(now(),1)));
+};
+
+$("editToday").onclick = () => {
+  edit(key(now()));
+};
+
+$("closeEdit").onclick = () => {
+  $("editDialog").close();
+};
+
+$("offBtn").onclick = () => {
+  $("editValue").value = "休み";
+};
+
+function saveEdit() {
+
+  const v = clean($("editValue").value);
+
+  if(v) {
+    store.shifts[editKey] = v;
+  } else {
+    delete store.shifts[editKey];
+  }
+
+  if(!persist()) return;
+
+  $("editDialog").close();
+
+  render();
+  toast("勤務を保存しました");
+}
+
+$("editForm").onsubmit = e => {
+  e.preventDefault();
+  saveEdit();
+};
+
+$("clearDay").onclick = () => {
+  $("editValue").value = "";
+  saveEdit();
+};
+
+// 勤務記号
+
+function renderCodes() {
+
+  const container = $("codes");
+
+  container.replaceChildren();
+
+  const entries = Object.entries(store.codes);
+
+  if(!entries.length) {
+    container.append(
+      el("small","勤務記号はまだ登録されていません。")
+    );
+  }
+
+  for(const [k,v] of entries) {
+
+    const row = el("div",undefined,"row");
+    const text = el("span",`${k} → ${v}`);
+    const button = el("button","削除");
+
+    button.onclick = () => {
+      delete store.codes[k];
+      persist();
+      render();
+    };
+
+    row.append(text,button);
+    container.append(row);
+  }
+}
+
+$("addCode").onclick = () => {
+
+  const k = clean($("codeKey").value);
+  const v = clean($("codeValue").value);
+
+  if(!k || !v) {
+    return toast("勤務記号と勤務内容を入力してください");
+  }
+
+  Object.defineProperty(store.codes,k,{
+    value:v,
+    writable:true,
+    enumerable:true,
+    configurable:true
+  });
+
+  persist();
+
+  $("codeKey").value = "";
+  $("codeValue").value = "";
+
+  render();
+  toast("勤務記号を登録しました");
+};
+
+// 写真・動画選択
+
+function refreshMedia() {
+
+  const grid = $("mode").value === "grid";
+
+  $("gridFields").hidden = !grid;
+  $("textFields").hidden = grid;
+  $("autoArea").hidden = !videoMode || grid;
+
+  $("scan").disabled = busy || !photoReady;
+
+  $("scan").textContent = videoMode
+    ? "この場面を読み取って追加"
+    : "写真を読み取る";
+
+  $("autoScan").disabled =
+    busy ||
+    !videoMode ||
+    !photoReady ||
+    !Number.isFinite(vid.duration) ||
+    vid.duration <= 0;
+
+  $("capture").disabled = busy;
+
+  drawCrop();
+}
+
+$("mode").onchange = refreshMedia;
+
+function showImage(src) {
+
+  photoReady = false;
+  crop = null;
+
+  refreshMedia();
+
+  $("photo").onload = () => {
+    photoReady = true;
+    $("photoArea").hidden = false;
+    refreshMedia();
+  };
+
+  $("photo").onerror = () => {
+    photoReady = false;
+    refreshMedia();
+    toast("画像を開けませんでした");
+  };
+
+  $("photo").src = src;
+}
+
+$("file").onchange = e => {
+
+  const f = e.target.files[0];
+
+  if(!f || busy) return;
+
+  vid.pause();
+  vid.removeAttribute("src");
+  vid.load();
+
+  $("photo").removeAttribute("src");
+
+  if(mediaURL) {
+    URL.revokeObjectURL(mediaURL);
+  }
+
+  crop = null;
+  photoReady = false;
+
+  $("photoArea").hidden = true;
+
+  videoMode =
+    f.type.startsWith("video/") ||
+    /\.(mov|mp4|m4v|webm)$/i.test(f.name);
+
+  mediaURL = URL.createObjectURL(f);
+
+  $("videoArea").hidden = !videoMode;
+
+  if(videoMode) {
+    vid.src = mediaURL;
+    vid.load();
+
+    $("frameInfo").textContent =
+      "動画を停止して場面を取り込んでください。";
+  } else {
+    showImage(mediaURL);
+  }
+
+  refreshMedia();
+
+  e.target.value = "";
+};
+
+vid.onloadedmetadata = refreshMedia;
+
+vid.onerror = () => {
+  if(videoMode && vid.src) {
+    toast("動画を開けません。MP4やMOVをお試しください");
+  }
+};
+
+// 動画から静止画を切り出す
+
+$("capture").onclick = () => {
+
+  vid.pause();
+
+  if(
+    vid.readyState < 2 ||
+    !vid.videoWidth ||
+    vid.seeking
+  ) {
+    return toast("動画を再生してから取り込んでください");
+  }
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width = vid.videoWidth;
+  canvas.height = vid.videoHeight;
+
+  canvas.getContext("2d").drawImage(vid,0,0);
+
+  showImage(canvas.toDataURL("image/png"));
+
+  $("frameInfo").textContent =
+    `${Math.floor(vid.currentTime)}秒の場面を取り込みました`;
+
+  canvas.width = 1;
+  canvas.height = 1;
+};
+
+// 読み取り範囲を指で指定する
+
+function coords(e) {
+
+  const r = $("photo").getBoundingClientRect();
+
+  return {
+    x: Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),
+    y: Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))
+  };
+}
+
+const wrap = $("photoWrap");
+
+wrap.onpointerdown = e => {
+
+  if(busy) return;
+
+  anchor = coords(e);
+
+  wrap.setPointerCapture(e.pointerId);
+  e.preventDefault();
+};
+
+wrap.onpointermove = e => {
+
+  if(!anchor || busy) return;
+
+  const p = coords(e);
+
+  crop = {
+    x: Math.min(p.x,anchor.x),
+    y: Math.min(p.y,anchor.y),
+    w: Math.abs(p.x-anchor.x),
+    h: Math.abs(p.y-anchor.y)
+  };
+
+  drawCrop();
+};
+
+wrap.onpointerup = wrap.onpointercancel = () => {
+
+  anchor = null;
+
+  if(crop && (crop.w < .005 || crop.h < .005)) {
+    crop = null;
+  }
+
+  drawCrop();
+};
+
+$("resetCrop").onclick = () => {
+  crop = null;
+  drawCrop();
+};
+
+$("numDays").oninput = drawCrop;
+
+function drawCrop() {
+
+  const selection = $("selection");
+
+  selection.replaceChildren();
+
+  selection.hidden = !crop;
+
+  if(!crop) return;
+
+  Object.assign(selection.style,{
+    left: crop.x*100+"%",
+    top: crop.y*100+"%",
+    width: crop.w*100+"%",
+    height: crop.h*100+"%"
+  });
+
+  if($("mode").value === "grid") {
+
+    const n = Number($("numDays").value);
+
+    if(n >= 1 && n <= 31) {
+
+      for(let i=1; i<n; i++) {
+        const guide = el("div",undefined,"guide");
+        guide.style.left = i/n*100+"%";
+        selection.append(guide);
+      }
+
+    }
+  }
+}
+
+// OCR用画像の切り出し・拡大
+
+function canvasFor(x,y,w,h,cell,img=$("photo")) {
+
+  const W = img.videoWidth || img.naturalWidth;
+  const H = img.videoHeight || img.naturalHeight;
+
+  const sw = Math.max(1,w*W);
+  const sh = Math.max(1,h*H);
+
+  const scale = Math.min(
+    cell ? 4 : 1.7,
+    Math.max(1,(cell ? 110 : 1800)/Math.min(sw,sh)),
+    2400/Math.max(sw,sh)
+  );
+
+  const margin = cell ? 12 : 0;
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width =
+    Math.max(1,Math.round(sw*scale))+margin*2;
+
+  canvas.height =
+    Math.max(1,Math.round(sh*scale))+margin*2;
+
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "white";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.drawImage(
+    img,
+    x*W,y*H,sw,sh,
+    margin,margin,
+    canvas.width-margin*2,
+    canvas.height-margin*2
+  );
+
+  return canvas;
+}
+
+// 動画の指定時刻に移動する
+
+function seekFrame(t) {
+
+  return new Promise((resolve,reject) => {
+
+    if(
+      Math.abs(vid.currentTime-t) < .02 &&
+      vid.readyState >= 2 &&
+      !vid.seeking
+    ) {
+      return resolve();
+    }
+
+    let timer;
+
+    const done = error => {
+      clearTimeout(timer);
+      vid.removeEventListener("seeked",ready);
+      vid.removeEventListener("error",fail);
+
+      if(error) reject(error);
+      else resolve();
+    };
+
+    const ready = () => done();
+    const fail = () => done(new Error("Video error"));
+
+    vid.addEventListener("seeked",ready);
+    vid.addEventListener("error",fail);
+
+    timer = setTimeout(() => {
+      done(new Error("Video timeout"));
+    },10000);
+
+    try {
+      vid.currentTime = t;
+    } catch(e) {
+      done(e);
+    }
+  });
+}
+
+// 重複データをまとめる
+
+function mergeCandidates(oldRows,newRows) {
+
+  let result = oldRows.map(r => ({...r}));
+
+  for(const r of newRows) {
+
+    const v = clean(r.value);
+
+    const same = result.filter(
+      x => x.date === r.date
+    );
+
+    if(same.some(x => clean(x.value) === v)) {
+      continue;
+    }
+
+    if(!v && same.length) continue;
+
+    if(v) {
+      result = result.filter(
+        x => x.date !== r.date || clean(x.value)
+      );
+    }
+
+    result.push({...r});
+  }
+
+  return result.sort(
+    (a,b) => a.date.localeCompare(b.date)
+  );
+}
+
+// OCR文字から日付と勤務を抽出
+
+function parseText(text,ym) {
+
+  const result = [];
+
+  const [yy,mm] = ym.split("-").map(Number);
+
+  for(const raw of text.normalize("NFKC").split(/\n/)) {
+
+    const line = raw.trim();
+
+    let match = line.match(
+      /^(?:(\d{4})[\/年.-])?(\d{1,2})[\/月.-](\d{1,2})(?:日)?(?=\s|[（(]|[月火水木金土日]|$|[^\d])/
+    );
+
+    let y = yy;
+    let m = mm;
+    let d;
+    let rest;
+
+    if(match) {
+
+      y = Number(match[1] || yy);
+      m = Number(match[2]);
+      d = Number(match[3]);
+
+      rest = line.slice(match[0].length);
+
+    } else {
+
+      match = line.match(
+        /^(\d{1,2})(?:日|\s+|(?=[(（]))/
+      );
+
+      if(!match) continue;
+
+      d = Number(match[1]);
+
+      rest = line.slice(match[0].length);
+    }
+
+    const k = `${y}-${pad(m)}-${pad(d)}`;
+
+    if(!valid(k)) continue;
+
+    rest = rest
+      .replace(/^\s*\([月火水木金土日](?:曜(?:日)?)?\)\s*/,"")
+      .replace(/^\s*[月火水木金土日]曜(?:日)?\s*/,"")
+      .replace(/^\s*[月火水木金土日]\s+/,"")
+      .trim();
+
+    result.push({
+      date:k,
+      value:rest
+    });
+  }
+
+  return result;
+}
+
+// 読み取りの進行状況
+
+function progress(text,n) {
+
+  $("progressArea").hidden = false;
+
+  $("status").textContent = text;
+
+  $("bar").style.width =
+    Math.max(0,Math.min(100,n))+"%";
+}
+
+function setBusy(v) {
+
+  busy = v;
+
+  $("cancelScan").hidden = !v;
+
+  for(const id of [
+    "file","mode","startDate","numDays",
+    "targetMonth","resetCrop","parse",
+    "addRow","confirmed","raw"
+  ]) {
+    $(id).disabled = v;
+  }
+
+  vid.controls = !v;
+
+  if(v) vid.pause();
+
+  $("review").querySelectorAll("input,button").forEach(x => {
+    x.disabled = v;
+  });
+
+  refreshMedia();
+  updateSave();
+}
+
+$("cancelScan").onclick = async () => {
+
+  scanID++;
+
+  const w = worker;
+
+  worker = null;
+
+  setBusy(false);
+
+  progress("読み取りを中止しました",0);
+
+  if(w) {
+    try {
+      await w.terminate();
+    } catch {}
+  }
+};
+
+// 写真・動画のOCR読み取り
+
+$("scan").onclick = () => runScan(false);
+
+$("autoScan").onclick = () => runScan(true);
+
+async function runScan(auto) {
+
+  if(busy || !photoReady) return;
+
+  const grid = $("mode").value === "grid";
+  const n = Number($("numDays").value);
+  const first = $("startDate").value;
+  const ym = $("targetMonth").value;
+
+  if(grid && (
+    !crop ||
+    !Number.isInteger(n) ||
+    n < 1 ||
+    n > 31 ||
+    !valid(first)
+  )) {
+    return toast("勤務欄を囲み、開始日と日数を設定してください");
+  }
+
+  if(!grid && !/^\d{4}-\d{2}$/.test(ym)) {
+    return toast("対象年月を設定してください");
+  }
+
+  if(!window.Tesseract) {
+    return toast("通信環境を確認してください");
+  }
+
+  if(auto && (
+    grid ||
+    !videoMode ||
+    !Number.isFinite(vid.duration) ||
+    vid.duration <= 0
+  )) return;
+
+  if(!videoMode && rows.some(r => r.value)) {
+    if(!confirm("現在の未保存の候補を置き換えますか？")) {
+      return;
+    }
+  }
+
+  const id = ++scanID;
+
+  const area = crop || {
+    x:0,y:0,w:1,h:1
+  };
+
+  setBusy(true);
+
+  progress("日本語読み取り機能を準備中…",2);
+
+  let w;
+
+  try {
+
+    w = await Tesseract.createWorker(
+      ["jpn","eng"],
+      1,
+      {
+        logger:m => {
+          if(id === scanID && m.status !== "recognizing text") {
+            progress(
+              "読み取り機能を準備中…",
+              Math.max(2,(m.progress || 0)*12)
+            );
+          }
+        }
+      }
+    );
+
+    if(id !== scanID) {
+      await w.terminate();
+      return;
+    }
+
+    worker = w;
+
+    let result = [];
+
+    // 横並びのシフト表
+
+    if(grid) {
+
+      await w.setParameters({
+        tessedit_pageseg_mode:"7"
+      });
+
+      for(let i=0; i<n; i++) {
+
+        if(id !== scanID) return;
+
+        progress(
+          `${i+1} / ${n} 日を読み取り中`,
+          15+80*i/n
+        );
+
+        const canvas = canvasFor(
+          area.x+(i+.025)*area.w/n,
+          area.y+area.h*.04,
+          area.w/n*.95,
+          area.h*.92,
+          true
+        );
+
+        const r = await w.recognize(canvas);
+
+        canvas.width = 1;
+        canvas.height = 1;
+
+        if(id !== scanID) return;
+
+        result.push({
+          date:key(add(date(first),i)),
+          value:clean(r.data.text.replace(/\n/g," "))
+        });
+      }
+
+      $("rawArea").hidden = true;
+
+    } else {
+
+      // 日付が縦に並ぶ一覧
+
+      await w.setParameters({
+        tessedit_pageseg_mode:"6"
+      });
+
+      const texts = [];
+
+      // 動画を複数場面から読み取る
+
+      if(auto) {
+
+        const duration = vid.duration;
+
+        const count = Math.max(
+          1,
+          Math.min(12,Math.ceil(duration/1.5))
+        );
+
+        const times = Array.from(
+          {length:count},
+          (_,i) => Math.min(
+            Math.max(0,duration-.05),
+            (i+.5)*duration/count
+          )
+        );
+
+        for(let i=0; i<times.length; i++) {
+
+          if(id !== scanID) return;
+
+          progress(
+            `動画 ${i+1} / ${times.length} 場面を読み取り中`,
+            15+80*i/times.length
+          );
+
+          await seekFrame(times[i]);
+
+          if(id !== scanID) return;
+
+          const canvas = canvasFor(
+            area.x,area.y,area.w,area.h,
+            false,vid
+          );
+
+          const r = await w.recognize(canvas);
+
+          canvas.width = 1;
+          canvas.height = 1;
+
+          if(id !== scanID) return;
+
+          texts.push(r.data.text);
+
+          result = mergeCandidates(
+            result,
+            parseText(r.data.text,ym)
+          );
+        }
+
+      } else {
+
+        progress("画像の文字を読み取り中…",30);
+
+        const canvas = canvasFor(
+          area.x,area.y,area.w,area.h,false
+        );
+
+        const r = await w.recognize(canvas);
+
+        canvas.width = 1;
+        canvas.height = 1;
+
+        if(id !== scanID) return;
+
+        texts.push(r.data.text);
+
+        result = parseText(r.data.text,ym);
+      }
+
+      $("raw").value = texts.join("\n");
+
+      $("rawArea").hidden = false;
+    }
+
+    rows = videoMode
+      ? mergeCandidates(rows,result)
+      : result;
+
+    renderRows();
+
+    progress(
+      result.length
+        ? `${result.length}件の候補を読み取りました。内容を確認してください。`
+        : "日付を抽出できませんでした。認識文字や選択範囲を確認してください。",
+      100
+    );
+
+  } catch(e) {
+
+    console.error(e);
+
+    if(id === scanID) {
+      progress(
+        "読み取りに失敗しました。通信環境や画像・動画を確認してください。",
+        0
+      );
+    }
+
+  } finally {
+
+    if(id === scanID) {
+
+      worker = null;
+
+      setBusy(false);
+
+      if(w) {
+        try {
+          await w.terminate();
+        } catch {}
+      }
+    }
+  }
+}
+
+// 認識した文字の再抽出
+
+$("parse").onclick = () => {
+
+  const ym = $("targetMonth").value;
+
+  if(!/^\d{4}-\d{2}$/.test(ym)) {
+    return toast("対象年月を設定してください");
+  }
+
+  if(!videoMode && rows.some(r => r.value)) {
+    if(!confirm("現在の候補を置き換えますか？")) return;
+  }
+
+  const result = parseText($("raw").value,ym);
+
+  rows = videoMode
+    ? mergeCandidates(rows,result)
+    : result;
+
+  renderRows();
+};
+
+// 読み取り結果の編集
+
+function updateSave() {
+
+  $("saveRows").disabled =
+    busy ||
+    !$("confirmed").checked ||
+    !rows.some(r => valid(r.date) && clean(r.value));
+}
+
+function renderRows() {
+
+  $("confirmed").checked = false;
+
+  const container = $("review");
+
+  container.replaceChildren();
+
+  rows.forEach((r,i) => {
+
+    const line = el("div",undefined,"review");
+
+    const d = el("input");
+    d.type = "date";
+    d.value = r.date;
+    d.disabled = busy;
+
+    d.oninput = () => {
+      r.date = d.value;
+      $("confirmed").checked = false;
+      updateSave();
+    };
+
+    const v = el("input");
+    v.value = r.value;
+    v.placeholder = "勤務内容";
+    v.disabled = busy;
+
+    v.oninput = () => {
+      r.value = v.value;
+      $("confirmed").checked = false;
+      updateSave();
+    };
+
+    const del = el("button","×");
+
+    del.disabled = busy;
+
+    del.onclick = () => {
+      rows.splice(i,1);
+      renderRows();
+    };
+
+    line.append(d,v,del);
+
+    container.append(line);
+  });
+
+  if(!rows.length) {
+    container.append(
+      el("small","読み取り結果がここに表示されます。")
+    );
+  }
+
+  updateSave();
+}
+
+$("addRow").onclick = () => {
+
+  const last = rows.at(-1)?.date;
+
+  rows.push({
+    date:last && valid(last)
+      ? key(add(date(last),1))
+      : key(now()),
+    value:""
+  });
+
+  renderRows();
+};
+
+$("confirmed").onchange = updateSave;
+
+// 勤務保存
+
+$("saveRows").onclick = () => {
+
+  if(!$("confirmed").checked || busy) return;
+
+  const good = rows.filter(
+    r => valid(r.date) && clean(r.value)
+  );
+
+  if(!good.length) return;
+
+  if(rows.some(r => clean(r.value) && !valid(r.date))) {
+    return toast("正しくない日付があります");
+  }
+
+  const dates = good.map(r => r.date);
+
+  if(new Set(dates).size !== dates.length) {
+    return toast("同じ日付の候補が複数あります。正しいものだけ残してください");
+  }
+
+  const conflicts = good.filter(
+    r => store.shifts[r.date] &&
+    store.shifts[r.date] !== clean(r.value)
+  );
+
+  if(conflicts.length) {
+
+    if(!confirm(
+      `${conflicts.length}日分の登録済み勤務を上書きしますか？`
+    )) return;
+  }
+
+  for(const r of good) {
+    store.shifts[r.date] = clean(r.value);
+  }
+
+  if(!persist()) return;
+
+  rows = [];
+
+  renderRows();
+  show("home");
+
+  toast(`${good.length}日分の勤務を保存しました`);
+};
+
+// バックアップ
+
+$("backup").onclick = () => {
+
+  const blob = new Blob(
+    [JSON.stringify(store,null,2)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const a = el("a");
+
+  a.href = url;
+  a.download = `my-shift-${key(now())}.json`;
+
+  a.click();
+
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  },1000);
+};
+
+$("restore").onchange = async e => {
+
+  try {
+
+    const f = e.target.files[0];
+
+    if(!f) return;
+
+    const data = JSON.parse(await f.text());
+
+    if(
+      !data.shifts ||
+      !data.codes ||
+      typeof data.shifts !== "object" ||
+      typeof data.codes !== "object" ||
+      Array.isArray(data.shifts) ||
+      Array.isArray(data.codes)
+    ) {
+      throw new Error();
+    }
+
+    if(!Object.entries(data.shifts).every(
+      ([k,v]) => valid(k) && typeof v === "string"
+    )) {
+      throw new Error();
+    }
+
+    if(!Object.values(data.codes).every(
+      v => typeof v === "string"
+    )) {
+      throw new Error();
+    }
+
+    if(confirm("バックアップの内容で置き換えますか？")) {
+
+      store = data;
+
+      if(persist()) {
+        render();
+        toast("バックアップを復元しました");
+      }
+    }
+
+  } catch {
+    toast("バックアップを読み込めませんでした");
+  }
+
+  e.target.value = "";
+};
+
+$("clearAll").onclick = () => {
+
+  if(confirm("すべての勤務データを削除しますか？")) {
+
+    store.shifts = {};
+
+    persist();
+    render();
+
+    toast("勤務データを削除しました");
+  }
+};
+
+// 日付が変わった時に表示を更新
+
+window.addEventListener("focus",render);
+
+document.addEventListener("visibilitychange",() => {
+  if(!document.hidden) render();
+});
+
+setInterval(render,60000);
+
+renderRows();
+refreshMedia();
+render();
+
+</script>
+
+</body>
+</html>
