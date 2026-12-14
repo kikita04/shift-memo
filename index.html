@@ -1,2521 +1,320 @@
-
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f4f5f7">
-<title>シフトメモ</title>
-
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
-
-<style>
-:root{
-  --bg:#f4f5f7;
-  --ink:#172338;
-  --muted:#69758a;
-  --blue:#2859d4;
-  --line:#e5e9ef;
-  --green:#17674f;
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f6f8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>シフトメモ</title><style>
+:root{color-scheme:light;--bg:#f4f5f7;--ink:#172338;--muted:#69758a;--blue:#2859d4;--line:#e5e9ef;--green:#17674f}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}main{max-width:620px;margin:auto;padding:24px 16px calc(100px + env(safe-area-inset-bottom))}h1,h2,h3,p{margin:0}h1{font-size:27px;letter-spacing:-.06em}h2{font-size:19px}h3{font-size:15px}.muted,small{color:var(--muted)}small{font-size:12px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{font-size:11px;font-weight:800;letter-spacing:.17em;color:var(--blue)}.card{background:white;border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}.hero{background:#21375b;color:white;border:0;padding:22px}.hero small,.hero .muted{color:#c6d5ed}.hero strong{font-size:34px;letter-spacing:-.05em;display:block;margin:12px 0 4px;overflow-wrap:anywhere}.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.stack{display:grid;gap:10px}.tag{font-size:12px;border-radius:8px;background:#e9efff;color:var(--blue);padding:4px 9px;font-weight:700;white-space:nowrap}.tag.off{background:#e8f5ed;color:var(--green)}.tag.none{background:#f1f2f4;color:var(--muted)}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 15px;background:#edf0f5;color:var(--ink);font-weight:700;min-height:44px}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--blue);color:white}button.light{background:#fff;color:#21375b}button.danger{color:#ad3040;background:#fff0f1}button.full{width:100%}input:not([type=file]):not([type=checkbox]),select,textarea{width:100%;min-height:44px;border:1px solid #d9dfe8;background:white;border-radius:10px;padding:10px;color:var(--ink);font-size:16px}textarea{resize:vertical}label{display:block;font-weight:650;font-size:13px}.weekline{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.weekline:last-child{border:0}.daynum{font-weight:800;font-size:19px;width:48px;flex:none}.daynum small{font-size:11px;display:block;font-weight:500}.shift{flex:1;overflow-wrap:anywhere}.today{background:#f1f5ff;border-radius:12px;padding:12px 8px}.nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffef;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}.nav button{background:none;color:var(--muted);font-size:12px;min-width:80px;max-width:155px;flex:1;padding:6px}.nav button.active{color:var(--blue);background:#edf2ff}.nav span{display:block;font-size:21px;line-height:1.2}.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.calhead{text-align:center;color:var(--muted);font-size:12px;padding:8px 0}.cal button{padding:5px 1px;min-width:0;min-height:68px;border:1px solid transparent;background:#f5f6f8;font-size:13px;font-weight:650;overflow:hidden}.cal button.mark{background:#e8efff;color:#204bb6}.cal button.rest{background:#e8f5ed;color:var(--green)}.cal button.now{border-color:var(--blue)}.cal button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:500}.upload{border:2px dashed #bac8e3;background:#f7f9ff;text-align:center;padding:24px 12px;border-radius:15px;display:block;cursor:pointer;color:var(--blue)}.upload input{display:none}.photoWrap{position:relative;touch-action:none;overflow:hidden;line-height:0;border-radius:9px;background:#eee}.photoWrap img{width:100%;height:auto;display:block}.selection{position:absolute;border:2px solid #2759d6;background:#4979ff20;box-shadow:0 0 0 1000px #0003;pointer-events:none;display:none}.guide{position:absolute;top:0;bottom:0;border-left:1px dashed #2759d6}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.review{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,1fr) 44px;gap:7px;align-items:center;margin:7px 0}.review button{padding:6px}.progress{height:7px;border-radius:8px;background:#e5eaf2;overflow:hidden}.progress div{height:100%;background:var(--blue);width:0%;transition:width .2s}dialog{width:min(92vw,450px);border:0;border-radius:22px;padding:20px;color:var(--ink);box-shadow:0 20px 70px #0003}dialog::backdrop{background:#13233b70}section[hidden],div[hidden]{display:none!important}.notice{background:#fff6e0;color:#795713;border-radius:10px;padding:10px;font-size:12px}.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#172338;color:white;padding:11px 18px;border-radius:12px;z-index:10;max-width:90vw;text-align:center;pointer-events:none}.sp{margin-top:14px}.mini{padding:6px 12px;min-height:36px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.summary div{background:#f5f7fa;padding:11px;border-radius:12px}.summary b{font-size:22px;display:block}a{color:var(--blue)}video{display:block;width:100%;max-height:340px;background:#101827;border-radius:12px}.videoHelp{font-size:12px;color:var(--muted)}
+.hero .summary div{background:#ffffff15}.reviewHint{grid-column:1/-1;display:block;margin:0 0 6px}.timeHint{display:block;color:#795713}.review input{min-width:0}.hero strong{font-size:clamp(25px,7vw,34px)}
+.pickReview{border:1px solid var(--line);padding:12px;border-radius:12px;margin-bottom:9px;display:grid;gap:8px}.pickReview.excluded{background:#f2f3f5}.pickReview .pickHead{display:flex;align-items:center;gap:9px}.pickHead input{width:22px;height:22px;accent-color:var(--blue);flex:none}.pickReview .review{margin:0}.pickReview.excluded .review{opacity:.65}.pickReview .reviewHint{margin:0}.pickReview .rawSource{white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main><header class="head"><div><div class="brand">MY SHIFT</div><h1>シフトメモ</h1></div><span class="tag" id="todayLabel"></span></header>
+<section id="home"><div class="card hero"><div class="row"><h2>明日の勤務</h2><small id="tomDate"></small></div><strong id="tomShift">未登録</strong><p id="tomNote" class="muted"></p><div id="tomTimes" class="summary sp" hidden><div><small>出勤時間</small><b id="tomStart"></b></div><div><small>退勤時間</small><b id="tomEnd"></b></div></div><button class="light sp" id="editTom">確認・編集</button></div><div class="card"><div class="row"><div><small>今日の勤務</small><h2 id="todayShift"></h2></div><button id="editToday" class="mini">編集</button></div></div><div class="card"><div class="row"><h2>今週の勤務</h2><span class="muted" id="weekRange"></span></div><div id="weekList" class="sp"></div><div class="summary sp"><div><small>登録済みの勤務日</small><b id="workDays">0日</b></div><div><small>登録済みの休日</small><b id="offDays">0日</b></div></div></div><button class="primary full" onclick="show('import')">＋ シフト表を読み取る</button></section>
+<section id="calendar" hidden><div class="card"><div class="row"><button id="prev" aria-label="前月">‹</button><h2 id="monthTitle"></h2><button id="next" aria-label="翌月">›</button></div><div class="cal sp" id="cal"></div><p class="muted sp"><small>日付をタップして勤務を確認・編集できます。</small></p></div><button class="full" id="goToday">今月に戻る</button></section>
+<section id="import" hidden><div class="card stack"><h2>シフト表の写真・動画</h2><p class="muted">写真や画面収録から、自分の出勤・退勤時刻を取り込みます。</p><label class="upload">＋ 写真・動画を選択<input type="file" id="file" accept="image/*,video/*,.mov,.mp4"></label><div id="videoArea" class="stack" hidden><video id="video" controls playsinline preload="metadata"></video><button id="capture" class="full">この場面を取り込む</button><small id="frameInfo">動画を再生・停止し、文字が鮮明な場面を取り込んでください。</small><p class="notice">横長のシフト表は場面ごとに自分の行を囲み、開始日と日数を設定して読み取ります。縦の一覧なら複数場面の自動読み取りもできます。</p></div><div id="photoArea" hidden><div class="photoWrap" id="photoWrap"><img id="photo" alt="シフト表"><div class="selection" id="selection"></div></div><div class="row sp"><small>画像上を指でなぞって範囲を選択</small><button class="mini" id="resetCrop">全体に戻す</button></div></div><label>シフト表の形式<select id="mode"><option value="grid">横並びの表（1日ごとに列がある）</option><option value="text">日付と勤務が縦に並ぶ一覧</option></select></label><div id="gridFields" class="stack"><p class="notice">自分の行の勤務欄だけを、最初の日から最後の日まで正確に囲んでください。氏名・日付見出しは含めません。等幅の列に対応しています。</p><div class="fields"><label>最初の日<input type="date" id="startDate"></label><label>読み取る日数<input type="number" id="numDays" min="1" max="31" value="7"></label></div></div><div id="textFields" hidden><label>対象の年月<input type="month" id="targetMonth"></label><small>年や月のない日付を補うために使用します。自分の勤務一覧だけを囲んでください。</small></div><button class="primary full" id="scan" disabled>写真を読み取る</button><div id="autoArea" class="stack" hidden><button id="autoScan" class="full" disabled>動画の複数場面をまとめて読み取る</button><small>日付付きの縦一覧専用。動画全体から最大12場面を抽出し、選択した同じ画面範囲を読み取ります。自分の行・列が移動する場合は場面ごとに取り込んでください。</small></div><button class="full" id="cancelScan" hidden>読み取りを中止</button><div id="progressArea" hidden><div class="progress"><div id="bar"></div></div><small id="status" aria-live="polite"></small></div><small>写真・動画はブラウザ内で処理します。初回の読み取りにはOCRのデータ取得のためインターネットが必要です。</small></div>
+<div class="card stack"><h2>読み取り結果を確認</h2><div id="rawArea" hidden><label>認識した文字<textarea id="raw" rows="4" placeholder="12/6 9:00-18:00"></textarea></label><button id="parse" class="full sp">文字から日付を再抽出</button></div><p class="muted">読み取った情報を確認してください。勤務計画表では項目ごとに保存するか選べます。</p><div id="selectionTools" class="stack" hidden><p class="notice">必要な勤務だけにチェックを付けてください。不要な行はチェックを外すだけで保存対象から除外できます。日付と勤務計画はセットで保存します。</p><div class="fields"><button id="selectAll" type="button">すべて選択</button><button id="selectNone" type="button">すべて解除</button><button id="selectWork" type="button">勤務日のみ</button><button id="selectOff" type="button">休日・有給のみ</button><button id="selectKnown" type="button">認識できた行のみ</button><button id="selectWeek" type="button">今週のみ</button></div><small id="selectionCount" aria-live="polite"></small></div><div id="review"></div><button id="addRow" class="full">＋ 日付を追加</button><label><input id="confirmed" type="checkbox"> 元の写真・動画と照合して内容を確認した</label><button class="primary full" id="saveRows" disabled>確認した勤務を保存</button></div></section>
+<section id="settings" hidden><div class="card stack"><h2>勤務記号の設定</h2><p class="muted">職場で使う記号を勤務時間に変換できます。例：A → 9:00〜18:00</p><div id="codes"></div><div class="fields"><label>記号<input id="codeKey" placeholder="A"></label><label>勤務内容<input id="codeValue" placeholder="9:00〜18:00"></label></div><button class="primary" id="addCode">記号を登録</button></div><div class="card stack"><h2>データ管理</h2><p class="muted">勤務データはこのブラウザに保存されます。ブラウザのデータ削除や端末変更に備えてバックアップできます。</p><button id="backup">バックアップを書き出す</button><label class="upload">バックアップを読み込む<input id="restore" type="file" accept="application/json,.json"></label><button class="danger" id="clearAll">勤務データを全削除</button></div></section>
+</main><nav class="nav" aria-label="メニュー"><button data-tab="home" class="active"><span>⌂</span>ホーム</button><button data-tab="calendar"><span>▦</span>カレンダー</button><button data-tab="import"><span>＋</span>画像・動画</button><button data-tab="settings"><span>⚙</span>設定</button></nav><dialog id="editDialog"><form id="editForm" class="stack"><div class="row"><h2 id="editTitle">勤務編集</h2><button type="button" id="closeEdit" class="mini">閉じる</button></div><label>勤務内容<input id="editValue" placeholder="9:00〜18:00 / 休み / A"></label><div class="fields"><label>出勤時間<input type="time" id="editStart"></label><label>退勤時間<input type="time" id="editEnd"></label></div><label><input type="checkbox" id="editNext"> 翌日退勤（夜勤）</label><div class="row"><button type="button" id="offBtn">休み</button><button type="button" id="clearDay" class="danger">未登録にする</button></div><button type="submit" class="primary full">保存</button></form></dialog><div class="toast" id="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js" defer></script><script>
+'use strict';const $=id=>document.getElementById(id);const KEY='my-shift-v1';let store={shifts:{},codes:{}};try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.shifts&&v.codes)store=v}catch{}let rows=[],editKey='',crop=null,anchor=null,scanID=0,worker=null,busy=false;const weekdays=['日','月','火','水','木','金','土'];const pad=n=>String(n).padStart(2,'0');const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;const date=s=>{let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};const add=(d,n)=>{let r=new Date(d);r.setDate(r.getDate()+n);return r};const now=()=>new Date();let month=new Date(now().getFullYear(),now().getMonth(),1,12);const fmt=d=>`${d.getMonth()+1}/${d.getDate()} (${weekdays[d.getDay()]})`;const short=d=>`${d.getMonth()+1}/${d.getDate()}`;const valid=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&key(date(s))===s;const clean=s=>String(s??'').normalize('NFKC').trim();
+// 勤務時間の抽出。曖昧な数値や複数の時間帯は勝手に確定しない。
+function clockToken(t, end=false){
+  t=clean(t).replace(/\s+/g,'').replace(/時(?=\d)/,':').replace(/分$/,'').replace(/時$/,':00');
+  let m=t.match(/^(\d{1,2}):(\d{2})$/),h,min;
+  if(m){h=+m[1];min=+m[2]}else if(/^\d{3,4}$/.test(t)){h=+t.slice(0,-2);min=+t.slice(-2)}else if(/^\d{1,2}$/.test(t)){h=+t;min=0}else{return null}
+  if(min>59||h>(end?47:23))return null;
+  return {minutes:h*60+min,text:pad(h%24)+':'+pad(min)};
 }
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font:15px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;
-}
-main{
-  max-width:620px;
-  margin:auto;
-  padding:24px 16px 120px;
-}
-h1,h2,h3,p{margin:0}
-h1{font-size:28px;letter-spacing:-1px}
-h2{font-size:19px}
-small,.muted{color:var(--muted)}
-.brand{
-  color:var(--blue);
-  font-size:11px;
-  letter-spacing:3px;
-  font-weight:bold;
-}
-.header{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-bottom:22px;
-}
-.card{
-  background:white;
-  border:1px solid var(--line);
-  border-radius:20px;
-  padding:18px;
-  margin-bottom:14px;
-}
-.hero{
-  background:#21375b;
-  color:white;
-  padding:24px;
-  border:0;
-}
-.hero small{color:#bdcde7}
-.hero strong{
-  font-size:clamp(25px,7vw,34px);
-  display:block;
-  margin:15px 0;
-  overflow-wrap:anywhere;
-}
-.times{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  text-align:center;
-  border-top:1px solid #ffffff35;
-  padding:16px 0;
-  margin-top:15px;
-}
-.times b{
-  display:block;
-  font-size:25px;
-}
-.times div+div{
-  border-left:1px solid #ffffff35;
-}
-.row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-}
-.stack{display:grid;gap:12px}
-button,input,select,textarea{font:inherit}
-button{
-  border:0;
-  border-radius:12px;
-  padding:12px 15px;
-  background:#edf0f5;
-  color:var(--ink);
-  font-weight:700;
-  min-height:44px;
-  cursor:pointer;
-}
-button:disabled{opacity:.4}
-.primary{background:var(--blue);color:white}
-.light{background:white;color:#21375b}
-.danger{color:#b63846;background:#fff0f1}
-.full{width:100%}
-input:not([type=file]):not([type=checkbox]),
-select,textarea{
-  width:100%;
-  border:1px solid #d9dfe8;
-  padding:11px;
-  border-radius:10px;
-  background:white;
-  color:var(--ink);
-  font-size:16px;
-  min-width:0;
-}
-label{
-  display:block;
-  font-size:13px;
-  font-weight:600;
-}
-.weekline{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:14px 5px;
-  border-bottom:1px solid var(--line);
-}
-.weekline:last-child{border:0}
-.today{
-  background:#f0f4ff;
-  border-radius:12px;
-}
-.daynum{
-  font-size:19px;
-  font-weight:bold;
-  width:48px;
-  flex-shrink:0;
-}
-.daynum small{
-  display:block;
-  font-size:11px;
-  font-weight:normal;
-}
-.shift{flex:1;overflow-wrap:anywhere}
-.tag{
-  font-size:11px;
-  background:#e9efff;
-  color:var(--blue);
-  padding:5px 9px;
-  border-radius:8px;
-  font-weight:bold;
-  white-space:nowrap;
-}
-.off{background:#e7f5ed;color:var(--green)}
-.none{background:#eef0f3;color:var(--muted)}
-nav{
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  display:flex;
-  justify-content:center;
-  background:#ffffffef;
-  backdrop-filter:blur(15px);
-  border-top:1px solid var(--line);
-  padding:8px 8px calc(8px + env(safe-area-inset-bottom));
-  z-index:10;
-}
-nav button{
-  background:none;
-  color:var(--muted);
-  flex:1;
-  max-width:150px;
-  padding:7px 2px;
-  font-size:11px;
-}
-nav button span{
-  display:block;
-  font-size:23px;
-  line-height:1.3;
-}
-nav button.active{
-  color:var(--blue);
-  background:#edf2ff;
-}
-.calendar{
-  display:grid;
-  grid-template-columns:repeat(7,minmax(0,1fr));
-  gap:4px;
-  margin-top:18px;
-}
-.calendar button{
-  padding:5px 1px;
-  min-height:72px;
-  min-width:0;
-  background:#f4f5f8;
-  font-size:14px;
-  overflow:hidden;
-}
-.calendar button span{
-  display:block;
-  overflow:hidden;
-  white-space:nowrap;
-  text-overflow:ellipsis;
-  font-weight:normal;
-  font-size:10px;
-}
-.calendar button.work{
-  background:#e8efff;
-  color:var(--blue);
-}
-.calendar button.rest{
-  background:#e7f5ed;
-  color:var(--green);
-}
-.calendar button.current{
-  outline:2px solid var(--blue);
-}
-.calhead{
-  text-align:center;
-  color:var(--muted);
-  font-size:12px;
-  padding:8px 0;
-}
-.upload{
-  display:block;
-  border:2px dashed #b7c6e4;
-  background:#f5f8ff;
-  padding:25px 10px;
-  color:var(--blue);
-  border-radius:15px;
-  text-align:center;
-  cursor:pointer;
-}
-.upload input{display:none}
-video{
-  width:100%;
-  max-height:350px;
-  border-radius:12px;
-  background:#142033;
-}
-.photoWrap{
-  position:relative;
-  touch-action:none;
-  overflow:hidden;
-  border-radius:10px;
-  line-height:0;
-  background:#eee;
-}
-.photoWrap img{
-  width:100%;
-  display:block;
-}
-.selection{
-  position:absolute;
-  border:2px solid #2859d4;
-  background:#2859d420;
-  box-shadow:0 0 0 2000px #0004;
-  pointer-events:none;
-}
-.guide{
-  position:absolute;
-  top:0;
-  bottom:0;
-  border-left:1px dashed #2859d4;
-}
-.fields{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-}
-.notice{
-  background:#fff6e0;
-  color:#795713;
-  padding:12px;
-  border-radius:10px;
-  font-size:12px;
-}
-.progress{
-  height:8px;
-  border-radius:10px;
-  overflow:hidden;
-  background:#e5eaf2;
-}
-.progress div{
-  background:var(--blue);
-  width:0%;
-  height:100%;
-  transition:width .2s;
-}
-.review{
-  display:grid;
-  grid-template-columns:minmax(125px,1fr) minmax(0,1fr) 40px;
-  align-items:center;
-  gap:6px;
-  margin-bottom:12px;
-}
-.review button{padding:5px}
-.reviewHint{
-  grid-column:1/-1;
-  font-size:12px;
-  color:var(--muted);
-}
-.warning{color:#9a6511}
-dialog{
-  width:min(92vw,450px);
-  border:0;
-  border-radius:22px;
-  padding:22px;
-  color:var(--ink);
-}
-dialog::backdrop{background:#14203388}
-.toast{
-  position:fixed;
-  bottom:105px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#172338;
-  color:white;
-  padding:12px 18px;
-  border-radius:12px;
-  z-index:20;
-  text-align:center;
-  max-width:90vw;
-}
-[hidden]{display:none!important}
-</style>
-</head>
-
-<body>
-<main>
-
-<header class="header">
-  <div>
-    <div class="brand">MY SHIFT</div>
-    <h1>シフトメモ</h1>
-  </div>
-  <span class="tag" id="todayLabel"></span>
-</header>
-
-<section id="home">
-
-  <div class="card hero">
-    <div class="row">
-      <h2>明日の勤務</h2>
-      <small id="tomDate"></small>
-    </div>
-
-    <strong id="tomShift">未登録</strong>
-    <p id="tomNote"></p>
-
-    <div class="times" id="tomTimes" hidden>
-      <div>
-        <small>出勤時間</small>
-        <b id="tomStart">--:--</b>
-      </div>
-      <div>
-        <small>退勤時間</small>
-        <b id="tomEnd">--:--</b>
-      </div>
-    </div>
-
-    <br>
-    <button class="light full" id="editTomorrow">
-      確認・編集
-    </button>
-  </div>
-
-  <div class="card row">
-    <div>
-      <small>今日の勤務</small>
-      <h2 id="todayShift">未登録</h2>
-    </div>
-    <button id="editToday">編集</button>
-  </div>
-
-  <div class="card">
-    <div class="row">
-      <h2>今週の勤務</h2>
-      <small id="weekRange"></small>
-    </div>
-
-    <div id="weekList"></div>
-
-    <br>
-    <div class="row">
-      <small id="workCount"></small>
-      <small id="offCount"></small>
-    </div>
-  </div>
-
-  <button class="primary full" onclick="show('import')">
-    ＋ シフト表を読み取る
-  </button>
-
-</section>
-
-<section id="calendar" hidden>
-
-  <div class="card">
-    <div class="row">
-      <button id="prev">‹</button>
-      <h2 id="monthTitle"></h2>
-      <button id="next">›</button>
-    </div>
-
-    <div class="calendar" id="cal"></div>
-
-    <br>
-    <small>日付をタップすると勤務を編集できます。</small>
-  </div>
-
-  <button class="full" id="goToday">今月に戻る</button>
-
-</section>
-
-<section id="import" hidden>
-
-  <div class="card stack">
-
-    <h2>シフト表を読み取る</h2>
-
-    <p class="muted">
-      写真・動画から出勤時間と退勤時間を読み取ります。
-    </p>
-
-    <label class="upload">
-      ＋ 写真・動画を選択
-      <input type="file" id="file"
-        accept="image/*,video/*,.mov,.mp4">
-    </label>
-
-    <div id="videoArea" class="stack" hidden>
-
-      <video id="video" controls playsinline preload="metadata"></video>
-
-      <button id="capture" class="full">
-        この場面を取り込む
-      </button>
-
-      <small id="frameInfo">
-        動画を停止して、文字が鮮明な場面を取り込んでください。
-      </small>
-
-    </div>
-
-    <div id="photoArea" hidden>
-
-      <div class="photoWrap" id="photoWrap">
-        <img id="photo" alt="勤務シフト表">
-        <div id="selection" class="selection" hidden></div>
-      </div>
-
-      <br>
-
-      <div class="row">
-        <small>指で自分の勤務欄を囲む</small>
-        <button id="resetCrop">リセット</button>
-      </div>
-
-    </div>
-
-    <label>
-      シフト表の形式
-
-      <select id="mode">
-        <option value="grid">横並びの勤務表</option>
-        <option value="text">日付ごとの縦一覧</option>
-      </select>
-
-    </label>
-
-    <div id="gridFields" class="stack">
-
-      <p class="notice">
-        自分の勤務欄を囲んでください。
-        出勤・退勤時間が上下2段の場合は両方を含めてください。
-        氏名や日付見出しは含めません。
-        等幅の列に対応しています。
-      </p>
-
-      <div class="fields">
-
-        <label>
-          最初の日
-          <input type="date" id="startDate">
-        </label>
-
-        <label>
-          読み取る日数
-          <input type="number" id="numDays"
-            min="1" max="31" value="7">
-        </label>
-
-      </div>
-
-    </div>
-
-    <div id="textFields" hidden>
-
-      <label>
-        対象年月
-        <input type="month" id="targetMonth">
-      </label>
-
-    </div>
-
-    <button class="primary full" id="scan" disabled>
-      読み取り開始
-    </button>
-
-    <div id="autoArea" class="stack" hidden>
-
-      <button class="full" id="autoScan" disabled>
-        動画をまとめて読み取る
-      </button>
-
-      <small>
-        縦一覧専用です。動画から最大12場面を抽出します。
-      </small>
-
-    </div>
-
-    <button class="full danger" id="cancelScan" hidden>
-      読み取り中止
-    </button>
-
-    <div id="progressArea" hidden>
-      <div class="progress">
-        <div id="bar"></div>
-      </div>
-      <small id="status"></small>
-    </div>
-
-    <small>
-      写真・動画はブラウザ内で処理します。
-      文字認識機能の取得にはインターネット接続が必要です。
-    </small>
-
-  </div>
-
-  <div class="card stack">
-
-    <h2>読み取り結果</h2>
-
-    <p class="muted">
-      出勤・退勤時刻を自動で抽出します。
-      元の勤務表と照合してください。
-    </p>
-
-    <div id="rawArea" hidden>
-
-      <label>
-        認識した文字
-        <textarea id="raw" rows="5"></textarea>
-      </label>
-
-      <br>
-
-      <button class="full" id="parse">
-        文字から日付・勤務時間を再抽出
-      </button>
-
-    </div>
-
-    <div id="review"></div>
-
-    <button class="full" id="addRow">
-      ＋ 日付を追加
-    </button>
-
-    <label>
-      <input type="checkbox" id="confirmed">
-      元の勤務表と照合しました
-    </label>
-
-    <button class="primary full" id="saveRows" disabled>
-      勤務を保存する
-    </button>
-
-  </div>
-
-</section>
-
-<section id="settings" hidden>
-
-  <div class="card stack">
-
-    <h2>勤務記号の設定</h2>
-
-    <small>
-      職場独自の勤務記号を勤務時間に変換できます。
-    </small>
-
-    <div id="codes"></div>
-
-    <div class="fields">
-
-      <label>
-        勤務記号
-        <input id="codeKey" placeholder="A">
-      </label>
-
-      <label>
-        勤務時間・内容
-        <input id="codeValue" placeholder="9:00〜18:00">
-      </label>
-
-    </div>
-
-    <button class="primary full" id="addCode">
-      記号を登録する
-    </button>
-
-  </div>
-
-  <div class="card stack">
-
-    <h2>データ管理</h2>
-
-    <small>
-      勤務情報はこの端末に保存されます。
-      端末変更に備えてバックアップできます。
-    </small>
-
-    <button id="backup">
-      バックアップを書き出す
-    </button>
-
-    <label class="upload">
-      バックアップを読み込む
-      <input type="file" id="restore"
-        accept=".json,application/json">
-    </label>
-
-    <button class="danger" id="clearAll">
-      勤務データを全削除
-    </button>
-
-  </div>
-
-</section>
-
-</main>
-
-<nav>
-
-  <button data-tab="home" class="active">
-    <span>⌂</span>
-    ホーム
-  </button>
-
-  <button data-tab="calendar">
-    <span>▦</span>
-    カレンダー
-  </button>
-
-  <button data-tab="import">
-    <span>＋</span>
-    写真・動画
-  </button>
-
-  <button data-tab="settings">
-    <span>⚙</span>
-    設定
-  </button>
-
-</nav>
-
-<dialog id="editDialog">
-
-  <form id="editForm" class="stack">
-
-    <div class="row">
-      <h2 id="editTitle"></h2>
-      <button type="button" id="closeEdit">閉じる</button>
-    </div>
-
-    <label>
-      勤務内容
-      <input id="editValue"
-        placeholder="9:00〜18:00 / 休み">
-    </label>
-
-    <div class="fields">
-
-      <label>
-        出勤時間
-        <input type="time" id="editStart">
-      </label>
-
-      <label>
-        退勤時間
-        <input type="time" id="editEnd">
-      </label>
-
-    </div>
-
-    <label>
-      <input type="checkbox" id="editNext">
-      翌日退勤（夜勤）
-    </label>
-
-    <div class="row">
-      <button type="button" id="offBtn">休み</button>
-
-      <button type="button" class="danger" id="clearDay">
-        未登録にする
-      </button>
-    </div>
-
-    <button type="submit" class="primary full">保存</button>
-
-  </form>
-
-</dialog>
-
-<div class="toast" id="toast" hidden></div>
-
-<script>
-"use strict";
-
-const $ = id => document.getElementById(id);
-
-const STORAGE_KEY = "my-shift-v1";
-
-let store = {
-  shifts:{},
-  codes:{}
-};
-
-try{
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-
-  if(saved && saved.shifts && saved.codes){
-    store = saved;
-  }
-}catch{}
-
-let rows = [];
-let editKey = "";
-let crop = null;
-let anchor = null;
-let worker = null;
-let busy = false;
-let scanID = 0;
-let videoMode = false;
-let mediaURL = "";
-let photoReady = false;
-
-const vid = $("video");
-
-const weekdays = ["日","月","火","水","木","金","土"];
-
-const pad = n => String(n).padStart(2,"0");
-
-function now(){
-  return new Date();
-}
-
-function key(d){
-  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-}
-
-function date(s){
-  const [y,m,d] = s.split("-").map(Number);
-  return new Date(y,m-1,d,12);
-}
-
-function add(d,n){
-  const r = new Date(d);
-  r.setDate(r.getDate()+n);
-  return r;
-}
-
-function fmt(d){
-  return `${d.getMonth()+1}/${d.getDate()} (${weekdays[d.getDay()]})`;
-}
-
-function valid(s){
-  return /^\d{4}-\d{2}-\d{2}$/.test(s)
-    && key(date(s)) === s;
-}
-
-function clean(s){
-  return String(s ?? "").normalize("NFKC").trim();
-}
-
-// 勤務時刻の読み取り
-
-function clockToken(t,end=false){
-
-  t = clean(t)
-    .replace(/\s+/g,"")
-    .replace(/時(?=\d)/,":")
-    .replace(/分$/,"")
-    .replace(/時$/,":00");
-
-  let m = t.match(/^(\d{1,2}):(\d{2})$/);
-  let h,min;
-
-  if(m){
-    h = Number(m[1]);
-    min = Number(m[2]);
-  }else if(/^\d{3,4}$/.test(t)){
-    h = Number(t.slice(0,-2));
-    min = Number(t.slice(-2));
-  }else if(/^\d{1,2}$/.test(t)){
-    h = Number(t);
-    min = 0;
-  }else{
-    return null;
-  }
-
-  if(min>59 || h>(end?47:23)) return null;
-
-  return {
-    minutes:h*60+min,
-    text:pad(h%24)+":"+pad(min)
-  };
-}
-
-const TIME_TOKEN = String.raw`(?:\d{1,2}\s*[:時]\s*\d{2}\s*分?|\d{1,2}\s*時|\d{3,4}|\d{1,2})`;
-
+const TIME_TOKEN=String.raw`(?:\d{1,2}\s*[:時]\s*\d{2}\s*分?|\d{1,2}\s*時|\d{3,4}|\d{1,2})`;
 function shiftTimes(raw){
-
-  let t = clean(raw)
-    .replace(/[〜～~−–—―ー]/g,"-")
-    .replace(/[：]/g,":");
-
-  t = t
-    .replace(/^(?:早番|遅番|日勤|夜勤|通常勤務|勤務時間|勤務)\s*[:：]?\s*/,"")
-    .replace(/^\((.*)\)$/s,"$1")
-    .trim();
-
-  let m = t.match(
-    new RegExp(
-      "^("+TIME_TOKEN+")\\s*(?:-|から|至)\\s*(翌(?:日)?\\s*)?("+TIME_TOKEN+")\\s*(?:まで)?$"
-    )
-  );
-
-  let explicitNext = false;
-
-  if(m){
-
-    explicitNext = !!m[2];
-    m = [m[0],m[1],m[3]];
-
-  }else{
-
-    // 出勤・退勤が上下2段の場合
-
-    const strong = String.raw`(?:\d{1,2}\s*[:時]\s*\d{2}\s*分?|\d{1,2}\s*時|\d{3,4})`;
-
-    m = t.match(
-      new RegExp(
-        "^(?:出勤|開始)?\\s*("+strong+")\\s+(?:退勤|終了)?\\s*("+strong+")$"
-      )
-    );
-
+  let t=clean(raw).replace(/[〜～~−–—―ー]/g,'-').replace(/[：]/g,':');
+  // 勤務名の後に時間帯が書かれている形式にも対応。
+  t=t.replace(/^(?:早番|遅番|日勤|夜勤|通常勤務|勤務時間|勤務)\s*[:：]?\s*/,'').replace(/^\((.*)\)$/s,'$1').trim();
+  let m=t.match(new RegExp('^('+TIME_TOKEN+')\\s*(?:-|から|至)\\s*(翌(?:日)?\\s*)?('+TIME_TOKEN+')\\s*(?:まで)?$'));
+  let explicitNext=false;
+  if(m){explicitNext=!!m[2];m=[m[0],m[1],m[3]]}
+  else {
+    // 開始・終了が上下2行、または隣の列にある場合。時刻らしい表記のみ。
+    const strong=String.raw`(?:\d{1,2}\s*[:時]\s*\d{2}\s*分?|\d{1,2}\s*時|\d{3,4})`;
+    m=t.match(new RegExp('^(?:出勤|開始)?\\s*('+strong+')\\s+(?:退勤|終了)?\\s*('+strong+')$'));
   }
-
-  if(!m) return null;
-
-  const a = clockToken(m[1]);
-  const b = clockToken(m[2],true);
-
-  if(!a || !b) return null;
-
-  let finish = b.minutes;
-
-  if(explicitNext && finish<1440){
-    finish += 1440;
-  }
-
-  if(finish<a.minutes){
-    finish += 1440;
-  }
-
-  const span = finish-a.minutes;
-
-  if(span<=0 || span>1440) return null;
-
-  const next = finish>=1440;
-
-  return {
-    start:a.text,
-    end:b.text,
-    next,
-    span,
-    formatted:a.text+"〜"+(next?"翌":"")+b.text
-  };
+  if(!m)return null;
+  const a=clockToken(m[1]),b=clockToken(m[2],true);
+  if(!a||!b)return null;
+  let finish=b.minutes;
+  if(explicitNext&&finish<1440)finish+=1440;
+  if(finish<a.minutes)finish+=1440;
+  const span=finish-a.minutes;
+  if(span<=0||span>1440)return null;
+  const next=finish>=1440;
+  return {start:a.text,end:b.text,next,span,formatted:a.text+'〜'+(next?'翌':'')+b.text};
 }
-
-function normalizeShift(s){
-
-  const t = clean(s);
-
-  return shiftTimes(t)?.formatted
-    || t.replace(/\n+/g," ").trim();
-}
-
-function resolve(s){
-
-  const t = clean(s);
-
-  return normalizeShift(
-    Object.prototype.hasOwnProperty.call(store.codes,t)
-      ? store.codes[t]
-      : t
-  );
-}
-
-function isOff(s){
-
-  return /^(休|休み|休日|公休|有休|有給|有給休暇|OFF|オフ|非番|×)$/i.test(resolve(s));
-}
-
-function value(k){
-
-  return Object.prototype.hasOwnProperty.call(store.shifts,k)
-    ? resolve(store.shifts[k])
-    : "";
-}
-
-function timeHint(s){
-
-  const t = shiftTimes(resolve(s));
-
-  if(t){
-    return "出勤 "+t.start+" ／ 退勤 "+(t.next?"翌日 ":"")+t.end;
-  }
-
-  if(isOff(s)) return "休日";
-
-  return clean(s)
-    ? "勤務時間未確定：時刻や記号を確認してください"
-    : "未認識：勤務時間を入力してください";
-}
-
-function el(tag,text,cls){
-
-  const node = document.createElement(tag);
-
-  if(text!==undefined){
-    node.textContent = text;
-  }
-
-  if(cls){
-    node.className = cls;
-  }
-
-  return node;
-}
-
-function toast(s){
-
-  $("toast").textContent = s;
-  $("toast").hidden = false;
-
-  clearTimeout(toast.timer);
-
-  toast.timer = setTimeout(()=>{
-    $("toast").hidden = true;
-  },3000);
-}
-
-function persist(){
-
-  try{
-
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(store)
-    );
-
-    return true;
-
-  }catch{
-
-    toast("端末に保存できませんでした");
-    return false;
-
-  }
-}
-
-let month = new Date(
-  now().getFullYear(),
-  now().getMonth(),
-  1,
-  12
-);
-
-$("startDate").value = key(month);
-$("targetMonth").value = key(now()).slice(0,7);
-
-// ホーム画面
-
-function render(){
-
-  const today = now();
-  const tomorrow = add(today,1);
-
-  const t = value(key(tomorrow));
-  const times = shiftTimes(t);
-
-  $("todayLabel").textContent = fmt(today);
-  $("tomDate").textContent = fmt(tomorrow);
-
-  $("tomShift").textContent = t
-    ? isOff(t)?"お休み":t
-    : "未登録";
-
-  $("tomNote").textContent = t
-    ? isOff(t)
-      ?"明日は勤務なし"
-      :times?"登録済みの勤務":"勤務時間を確認してください"
-    :"シフト表を読み取って登録してください";
-
-  $("tomTimes").hidden = !times;
-
-  if(times){
-    $("tomStart").textContent = times.start;
-    $("tomEnd").textContent =
-      (times.next?"翌":"")+times.end;
-  }
-
-  $("todayShift").textContent =
-    value(key(today)) || "未登録";
-
-  const monday = add(
-    today,
-    -((today.getDay()+6)%7)
-  );
-
-  const sunday = add(monday,6);
-
-  $("weekRange").textContent =
-    `${monday.getMonth()+1}/${monday.getDate()} 〜 ${sunday.getMonth()+1}/${sunday.getDate()}`;
-
-  $("weekList").replaceChildren();
-
-  let work = 0;
-  let off = 0;
-
-  for(let i=0;i<7;i++){
-
-    const d = add(monday,i);
-    const k = key(d);
-    const v = value(k);
-
-    const line = el(
-      "div",
-      undefined,
-      "weekline"+(k===key(today)?" today":"")
-    );
-
-    const num = el("div",d.getDate(),"daynum");
-
-    num.append(
-      el("small",weekdays[d.getDay()]+"曜日")
-    );
-
-    const text = el(
-      "div",
-      v || "未登録",
-      "shift"
-    );
-
-    if(v && !isOff(v) && !shiftTimes(v)){
-      text.append(
-        el("small"," 時間未確定","warning")
-      );
-    }
-
-    const tag = el(
-      "span",
-      !v?"未登録":isOff(v)?"休日":"勤務",
-      "tag "+(!v?"none":isOff(v)?"off":"")
-    );
-
-    const button = el("button","›");
-
-    button.onclick = ()=>edit(k);
-
-    line.append(num,text,tag,button);
-
-    $("weekList").append(line);
-
-    if(v){
-      if(isOff(v)) off++;
-      else work++;
-    }
-  }
-
-  $("workCount").textContent = `勤務 ${work}日`;
-  $("offCount").textContent = `休日 ${off}日`;
-
-  renderCalendar();
-  renderCodes();
-}
-
-// カレンダー
-
-function renderCalendar(){
-
-  const cal = $("cal");
-
-  cal.replaceChildren();
-
-  $("monthTitle").textContent =
-    `${month.getFullYear()}年 ${month.getMonth()+1}月`;
-
-  for(const w of ["月","火","水","木","金","土","日"]){
-    cal.append(el("div",w,"calhead"));
-  }
-
-  const first = new Date(
-    month.getFullYear(),
-    month.getMonth(),
-    1,
-    12
-  );
-
-  const count = new Date(
-    month.getFullYear(),
-    month.getMonth()+1,
-    0
-  ).getDate();
-
-  for(let i=0;i<(first.getDay()+6)%7;i++){
-    cal.append(el("div"));
-  }
-
-  for(let i=1;i<=count;i++){
-
-    const d = add(first,i-1);
-    const k = key(d);
-    const v = value(k);
-
-    const b = el(
-      "button",
-      i,
-      (v?isOff(v)?"rest":"work":"")
-      +(k===key(now())?" current":"")
-    );
-
-    const t = shiftTimes(v);
-
-    if(t){
-
-      b.append(el("span",t.start));
-      b.append(el("span",(t.next?"翌":"")+t.end));
-
-    }else{
-
-      b.append(el("span",v || "—"));
-
-    }
-
-    b.onclick = ()=>edit(k);
-
-    cal.append(b);
-  }
-}
-
-$("prev").onclick = ()=>{
-  month.setMonth(month.getMonth()-1);
-  renderCalendar();
-};
-
-$("next").onclick = ()=>{
-  month.setMonth(month.getMonth()+1);
-  renderCalendar();
-};
-
-$("goToday").onclick = ()=>{
-
-  month = new Date(
-    now().getFullYear(),
-    now().getMonth(),
-    1,
-    12
-  );
-
-  renderCalendar();
-};
-
-// 画面切り替え
-
-function show(id){
-
-  for(const tab of [
-    "home","calendar","import","settings"
-  ]){
-    $(tab).hidden = tab!==id;
-  }
-
-  document.querySelectorAll("[data-tab]").forEach(b=>{
-    b.classList.toggle(
-      "active",
-      b.dataset.tab===id
-    );
-  });
-
-  render();
-  window.scrollTo(0,0);
-}
-
-document.querySelectorAll("[data-tab]").forEach(b=>{
-  b.onclick = ()=>show(b.dataset.tab);
-});
-
-// 勤務の手動編集
-
-function syncEditTimes(){
-
-  const t = shiftTimes(
-    resolve($("editValue").value)
-  );
-
-  $("editStart").value = t?t.start:"";
-  $("editEnd").value = t?t.end:"";
-  $("editNext").checked = !!t?.next;
-}
-
-function syncEditValue(){
-
-  const a = $("editStart").value;
-  const b = $("editEnd").value;
-
-  if(a && b){
-
-    $("editValue").value =
-      a+"〜"+($("editNext").checked?"翌":"")+b;
-
-  }
-}
-
-$("editValue").oninput = syncEditTimes;
-
-$("editStart").oninput = syncEditValue;
-
-$("editEnd").oninput = syncEditValue;
-
-$("editNext").onchange = syncEditValue;
-
-function edit(k){
-
-  editKey = k;
-
-  $("editTitle").textContent =
-    fmt(date(k))+" の勤務";
-
-  $("editValue").value =
-    store.shifts[k] || "";
-
-  syncEditTimes();
-
-  $("editDialog").showModal();
-}
-
-$("editTomorrow").onclick = ()=>{
-  edit(key(add(now(),1)));
-};
-
-$("editToday").onclick = ()=>{
-  edit(key(now()));
-};
-
-$("closeEdit").onclick = ()=>{
-  $("editDialog").close();
-};
-
-$("offBtn").onclick = ()=>{
-  $("editValue").value = "休み";
-  syncEditTimes();
-};
-
-function saveEdit(){
-
-  const v = normalizeShift(
-    $("editValue").value
-  );
-
-  if(v){
-    store.shifts[editKey] = v;
-  }else{
-    delete store.shifts[editKey];
-  }
-
-  if(!persist()) return;
-
-  $("editDialog").close();
-
-  render();
-  toast("勤務を保存しました");
-}
-
-$("editForm").onsubmit = e=>{
-  e.preventDefault();
-  saveEdit();
-};
-
-$("clearDay").onclick = ()=>{
-  $("editValue").value = "";
-  syncEditTimes();
-  saveEdit();
-};
-
-// 勤務記号
-
-function renderCodes(){
-
-  const container = $("codes");
-
-  container.replaceChildren();
-
-  const entries = Object.entries(store.codes);
-
-  if(!entries.length){
-    container.append(
-      el("small","勤務記号はまだ登録されていません。")
-    );
-  }
-
-  for(const [k,v] of entries){
-
-    const row = el("div",undefined,"row");
-    const text = el("span",`${k} → ${v}`);
-    const button = el("button","削除");
-
-    button.onclick = ()=>{
-      delete store.codes[k];
-      persist();
-      render();
-    };
-
-    row.append(text,button);
-    container.append(row);
-  }
-}
-
-$("addCode").onclick = ()=>{
-
-  const k = clean($("codeKey").value);
-
-  const v = normalizeShift($("codeValue").value);
-
-  if(!k || !v){
-    return toast("勤務記号と勤務内容を入力してください");
-  }
-
-  Object.defineProperty(store.codes,k,{
-    value:v,
-    writable:true,
-    enumerable:true,
-    configurable:true
-  });
-
-  if(!persist()) return;
-
-  $("codeKey").value = "";
-  $("codeValue").value = "";
-
-  render();
-  toast("勤務記号を登録しました");
-};
-
-// 写真・動画選択
-
-function refreshMedia(){
-
-  const grid = $("mode").value==="grid";
-
-  $("gridFields").hidden = !grid;
-  $("textFields").hidden = grid;
-  $("autoArea").hidden = !videoMode || grid;
-
-  $("scan").disabled = busy || !photoReady;
-
-  $("scan").textContent = videoMode
-    ?"この場面を読み取って追加"
-    :"写真を読み取る";
-
-  $("autoScan").disabled =
-    busy ||
-    !videoMode ||
-    !photoReady ||
-    !Number.isFinite(vid.duration) ||
-    vid.duration<=0;
-
-  $("capture").disabled = busy;
-
-  drawCrop();
-}
-
-$("mode").onchange = refreshMedia;
-
-function showImage(src){
-
-  photoReady = false;
-  crop = null;
-
-  refreshMedia();
-
-  $("photo").onload = ()=>{
-    photoReady = true;
-    $("photoArea").hidden = false;
-    refreshMedia();
-  };
-
-  $("photo").onerror = ()=>{
-    photoReady = false;
-    refreshMedia();
-    toast("画像を開けませんでした");
-  };
-
-  $("photo").src = src;
-}
-
-$("file").onchange = e=>{
-
-  const f = e.target.files[0];
-
-  if(!f || busy) return;
-
-  vid.pause();
-  vid.removeAttribute("src");
-  vid.load();
-
-  $("photo").removeAttribute("src");
-
-  if(mediaURL){
-    URL.revokeObjectURL(mediaURL);
-  }
-
-  crop = null;
-  photoReady = false;
-
-  $("photoArea").hidden = true;
-
-  videoMode =
-    f.type.startsWith("video/") ||
-    /\.(mov|mp4|m4v|webm)$/i.test(f.name);
-
-  mediaURL = URL.createObjectURL(f);
-
-  $("videoArea").hidden = !videoMode;
-
-  if(videoMode){
-
-    vid.src = mediaURL;
-    vid.load();
-
-    $("frameInfo").textContent =
-      "動画を停止して場面を取り込んでください。";
-
-  }else{
-
-    showImage(mediaURL);
-
-  }
-
-  refreshMedia();
-
-  e.target.value = "";
-};
-
-vid.onloadedmetadata = refreshMedia;
-
-vid.onerror = ()=>{
-
-  if(videoMode && vid.src){
-    toast("動画を開けません。MP4やMOVをお試しください");
-  }
-
-};
-
-// 動画から静止画を取り出す
-
-$("capture").onclick = ()=>{
-
-  vid.pause();
-
-  if(
-    vid.readyState<2 ||
-    !vid.videoWidth ||
-    vid.seeking
-  ){
-    return toast("動画を再生してから取り込んでください");
-  }
-
-  const canvas = document.createElement("canvas");
-
-  canvas.width = vid.videoWidth;
-  canvas.height = vid.videoHeight;
-
-  canvas.getContext("2d").drawImage(vid,0,0);
-
-  showImage(canvas.toDataURL("image/png"));
-
-  $("frameInfo").textContent =
-    `${Math.floor(vid.currentTime)}秒の場面を取り込みました`;
-
-  canvas.width = 1;
-  canvas.height = 1;
-};
-
-// 指で読み取り範囲を指定
-
-function coords(e){
-
-  const r = $("photo").getBoundingClientRect();
-
-  return {
-    x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),
-    y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))
-  };
-}
-
-const wrap = $("photoWrap");
-
-wrap.onpointerdown = e=>{
-
-  if(busy) return;
-
-  anchor = coords(e);
-
-  wrap.setPointerCapture(e.pointerId);
-
-  e.preventDefault();
-};
-
-wrap.onpointermove = e=>{
-
-  if(!anchor || busy) return;
-
-  const p = coords(e);
-
-  crop = {
-    x:Math.min(p.x,anchor.x),
-    y:Math.min(p.y,anchor.y),
-    w:Math.abs(p.x-anchor.x),
-    h:Math.abs(p.y-anchor.y)
-  };
-
-  drawCrop();
-};
-
-wrap.onpointerup = wrap.onpointercancel = ()=>{
-
-  anchor = null;
-
-  if(crop && (crop.w<.005 || crop.h<.005)){
-    crop = null;
-  }
-
-  drawCrop();
-};
-
-$("resetCrop").onclick = ()=>{
-  crop = null;
-  drawCrop();
-};
-
-$("numDays").oninput = drawCrop;
-
-function drawCrop(){
-
-  const selection = $("selection");
-
-  selection.replaceChildren();
-
-  selection.hidden = !crop;
-
-  if(!crop) return;
-
-  Object.assign(selection.style,{
-    left:crop.x*100+"%",
-    top:crop.y*100+"%",
-    width:crop.w*100+"%",
-    height:crop.h*100+"%"
-  });
-
-  if($("mode").value==="grid"){
-
-    const n = Number($("numDays").value);
-
-    if(n>=1 && n<=31){
-
-      for(let i=1;i<n;i++){
-
-        const guide = el("div",undefined,"guide");
-
-        guide.style.left = i/n*100+"%";
-
-        selection.append(guide);
-
-      }
-
-    }
-
-  }
-}
-
-// OCR用の画像拡大
-
-function canvasFor(x,y,w,h,cell,img=$("photo")){
-
-  const W = img.videoWidth || img.naturalWidth;
-  const H = img.videoHeight || img.naturalHeight;
-
-  const sw = Math.max(1,w*W);
-  const sh = Math.max(1,h*H);
-
-  const scale = Math.min(
-    cell?4:1.7,
-    Math.max(1,(cell?110:1800)/Math.min(sw,sh)),
-    2400/Math.max(sw,sh)
-  );
-
-  const margin = cell?12:0;
-
-  const canvas = document.createElement("canvas");
-
-  canvas.width =
-    Math.max(1,Math.round(sw*scale))+margin*2;
-
-  canvas.height =
-    Math.max(1,Math.round(sh*scale))+margin*2;
-
-  const ctx = canvas.getContext("2d");
-
-  ctx.fillStyle = "white";
-  ctx.fillRect(0,0,canvas.width,canvas.height);
-
-  ctx.drawImage(
-    img,
-    x*W,y*H,sw,sh,
-    margin,margin,
-    canvas.width-margin*2,
-    canvas.height-margin*2
-  );
-
-  return canvas;
-}
-
-// 動画の時刻移動
-
-function seekFrame(t){
-
-  return new Promise((resolve,reject)=>{
-
-    if(
-      Math.abs(vid.currentTime-t)<.02 &&
-      vid.readyState>=2 &&
-      !vid.seeking
-    ){
-      return resolve();
-    }
-
-    let timer;
-
-    const done = error=>{
-
-      clearTimeout(timer);
-
-      vid.removeEventListener("seeked",ready);
-      vid.removeEventListener("error",fail);
-
-      if(error) reject(error);
-      else resolve();
-
-    };
-
-    const ready = ()=>done();
-
-    const fail = ()=>done(new Error("Video error"));
-
-    vid.addEventListener("seeked",ready);
-    vid.addEventListener("error",fail);
-
-    timer = setTimeout(()=>{
-      done(new Error("Video timeout"));
-    },10000);
-
-    try{
-      vid.currentTime = t;
-    }catch(e){
-      done(e);
-    }
-
-  });
-}
-
-// 重複した勤務をまとめる
-
-function mergeCandidates(oldRows,newRows){
-
-  let result = oldRows.map(r=>({...r}));
-
-  for(const r of newRows){
-
-    const v = normalizeShift(r.value);
-
-    const same = result.filter(
-      x=>x.date===r.date
-    );
-
-    if(same.some(x=>normalizeShift(x.value)===v)){
-      continue;
-    }
-
-    if(!v && same.length) continue;
-
-    if(v){
-      result = result.filter(
-        x=>x.date!==r.date || clean(x.value)
-      );
-    }
-
-    result.push({...r,value:v});
-
-  }
-
-  return result.sort(
-    (a,b)=>a.date.localeCompare(b.date)
-  );
-}
-
-// 日付と勤務時刻を抽出
-
-function parseText(text,ym){
-
-  const result = [];
-
-  const [yy,mm] = ym.split("-").map(Number);
-
-  const lines = text.normalize("NFKC").split(/\n/);
-
-  for(let i=0;i<lines.length;i++){
-
-    const line = lines[i].trim();
-
-    let match = line.match(
-      /^(?:(\d{4})[\/年.-])?(\d{1,2})[\/月.-](\d{1,2})(?:日)?(?=\s|[（(]|[月火水木金土日]|$|[^\d])/
-    );
-
-    let y = yy;
-    let m = mm;
-    let d;
-    let rest;
-
-    if(match){
-
-      y = Number(match[1] || yy);
-      m = Number(match[2]);
-      d = Number(match[3]);
-
-      rest = line.slice(match[0].length);
-
-    }else{
-
-      match = line.match(
-        /^(\d{1,2})(?:日|\s+|(?=[(（]))/
-      );
-
-      if(!match) continue;
-
-      d = Number(match[1]);
-
-      rest = line.slice(match[0].length);
-
-    }
-
-    const k = `${y}-${pad(m)}-${pad(d)}`;
-
-    if(!valid(k)) continue;
-
-    rest = rest
-      .replace(/^\s*\([月火水木金土日](?:曜(?:日)?)?\)\s*/,"")
-      .replace(/^\s*[月火水木金土日]曜(?:日)?\s*/,"")
-      .replace(/^\s*[月火水木金土日]\s+/,"")
-      .trim();
-
-    // 日付の下に出勤・退勤が書かれている場合
-
-    const single =
-      rest.match(new RegExp("^"+TIME_TOKEN+"$"))
-      && /[:時]|^\d{3,4}$/.test(rest);
-
-    if(!rest || single){
-
-      for(let j=1;j<=2 && i+j<lines.length;j++){
-
-        const candidate = lines[i+j].trim();
-
-        if(!candidate) break;
-
-        const combined = [
-          rest,
-          ...lines.slice(i+1,i+j+1)
-        ].join(" ").trim();
-
-        if(shiftTimes(combined)){
-
-          rest = combined;
-          i += j;
-          break;
-
-        }
-
-        if(!rest && j===1 && isOff(candidate)){
-
-          rest = candidate;
-          i++;
-          break;
-
-        }
-
-      }
-
-    }
-
-    result.push({
-      date:k,
-      value:normalizeShift(rest)
-    });
-
-  }
-
-  return result;
-}
-
-// 読み取り状況
-
-function progress(text,n){
-
-  $("progressArea").hidden = false;
-
-  $("status").textContent = text;
-
-  $("bar").style.width =
-    Math.max(0,Math.min(100,n))+"%";
-}
-
-function setBusy(v){
-
-  busy = v;
-
-  $("cancelScan").hidden = !v;
-
-  for(const id of [
-    "file","mode","startDate","numDays",
-    "targetMonth","resetCrop","parse",
-    "addRow","confirmed","raw"
-  ]){
-    $(id).disabled = v;
-  }
-
-  vid.controls = !v;
-
-  if(v) vid.pause();
-
-  $("review").querySelectorAll("input,button").forEach(x=>{
-    x.disabled = v;
-  });
-
-  refreshMedia();
-  updateSave();
-}
-
-$("cancelScan").onclick = async ()=>{
-
-  scanID++;
-
-  const w = worker;
-
-  worker = null;
-
-  setBusy(false);
-
-  progress("読み取りを中止しました",0);
-
-  if(w){
-
-    try{
-      await w.terminate();
-    }catch{}
-
-  }
-
-};
-
-// 写真・動画の読み取り
-
-$("scan").onclick = ()=>runScan(false);
-
-$("autoScan").onclick = ()=>runScan(true);
-
-async function runScan(auto){
-
-  if(busy || !photoReady) return;
-
-  const grid = $("mode").value==="grid";
-
-  const n = Number($("numDays").value);
-
-  const first = $("startDate").value;
-
-  const ym = $("targetMonth").value;
-
-  if(grid && (
-    !crop ||
-    !Number.isInteger(n) ||
-    n<1 ||
-    n>31 ||
-    !valid(first)
-  )){
-    return toast("勤務欄を囲み、開始日と日数を設定してください");
-  }
-
-  if(!grid && !/^\d{4}-\d{2}$/.test(ym)){
-    return toast("対象年月を設定してください");
-  }
-
-  if(!window.Tesseract){
-    return toast("通信環境を確認してください");
-  }
-
-  if(auto && (
-    grid ||
-    !videoMode ||
-    !Number.isFinite(vid.duration) ||
-    vid.duration<=0
-  )) return;
-
-  if(!videoMode && rows.some(r=>r.value)){
-
-    if(!confirm("現在の未保存の候補を置き換えますか？")){
-      return;
-    }
-
-  }
-
-  const id = ++scanID;
-
-  const area = crop || {
-    x:0,y:0,w:1,h:1
-  };
-
-  setBusy(true);
-
-  progress("日本語読み取り機能を準備中…",2);
-
-  let w;
-
-  try{
-
-    w = await Tesseract.createWorker(
-      ["jpn","eng"],
-      1,
-      {
-        logger:m=>{
-
-          if(
-            id===scanID &&
-            m.status!=="recognizing text"
-          ){
-
-            progress(
-              "読み取り機能を準備中…",
-              Math.max(2,(m.progress || 0)*12)
-            );
-
-          }
-
-        }
-      }
-    );
-
-    if(id!==scanID){
-
-      await w.terminate();
-
-      return;
-
-    }
-
-    worker = w;
-
-    let result = [];
-
-    // 横並びの勤務表
-
-    if(grid){
-
-      // 上下2段の勤務時刻にも対応
-
-      await w.setParameters({
-        tessedit_pageseg_mode:"6"
-      });
-
-      for(let i=0;i<n;i++){
-
-        if(id!==scanID) return;
-
-        progress(
-          `${i+1} / ${n} 日を読み取り中`,
-          15+80*i/n
-        );
-
-        const canvas = canvasFor(
-          area.x+(i+.025)*area.w/n,
-          area.y+area.h*.04,
-          area.w/n*.95,
-          area.h*.92,
-          true
-        );
-
-        const r = await w.recognize(canvas);
-
-        canvas.width = 1;
-        canvas.height = 1;
-
-        if(id!==scanID) return;
-
-        result.push({
-          date:key(add(date(first),i)),
-          value:normalizeShift(r.data.text)
-        });
-
-      }
-
-      $("rawArea").hidden = true;
-
-    }else{
-
-      await w.setParameters({
-        tessedit_pageseg_mode:"6"
-      });
-
-      const texts = [];
-
-      if(auto){
-
-        const duration = vid.duration;
-
-        const count = Math.max(
-          1,
-          Math.min(12,Math.ceil(duration/1.5))
-        );
-
-        const times = Array.from(
-          {length:count},
-          (_,i)=>Math.min(
-            Math.max(0,duration-.05),
-            (i+.5)*duration/count
-          )
-        );
-
-        for(let i=0;i<times.length;i++){
-
-          if(id!==scanID) return;
-
-          progress(
-            `動画 ${i+1} / ${times.length} 場面を読み取り中`,
-            15+80*i/times.length
-          );
-
-          await seekFrame(times[i]);
-
-          if(id!==scanID) return;
-
-          const canvas = canvasFor(
-            area.x,area.y,area.w,area.h,
-            false,vid
-          );
-
-          const r = await w.recognize(canvas);
-
-          canvas.width = 1;
-          canvas.height = 1;
-
-          if(id!==scanID) return;
-
-          texts.push(r.data.text);
-
-          result = mergeCandidates(
-            result,
-            parseText(r.data.text,ym)
-          );
-
-        }
-
-      }else{
-
-        progress("画像の勤務時間を読み取り中…",30);
-
-        const canvas = canvasFor(
-          area.x,area.y,area.w,area.h,false
-        );
-
-        const r = await w.recognize(canvas);
-
-        canvas.width = 1;
-        canvas.height = 1;
-
-        if(id!==scanID) return;
-
-        texts.push(r.data.text);
-
-        result = parseText(r.data.text,ym);
-
-      }
-
-      $("raw").value = texts.join("\n");
-
-      $("rawArea").hidden = false;
-
-    }
-
-    rows = videoMode
-      ? mergeCandidates(rows,result)
-      : result;
-
-    renderRows();
-
-    progress(
-      result.length
-        ?`${result.length}件の勤務を読み取りました。時刻を確認してください。`
-        :"日付を抽出できませんでした。認識文字や選択範囲を確認してください。",
-      100
-    );
-
-  }catch(e){
-
-    console.error(e);
-
-    if(id===scanID){
-
-      progress(
-        "読み取りに失敗しました。通信環境や画像・動画を確認してください。",
-        0
-      );
-
-    }
-
-  }finally{
-
-    if(id===scanID){
-
-      worker = null;
-
-      setBusy(false);
-
-      if(w){
-
-        try{
-          await w.terminate();
-        }catch{}
-
-      }
-
-    }
-
-  }
-
-}
-
-// 認識文字の再抽出
-
-$("parse").onclick = ()=>{
-
-  const ym = $("targetMonth").value;
-
-  if(!/^\d{4}-\d{2}$/.test(ym)){
-    return toast("対象年月を設定してください");
-  }
-
-  if(!videoMode && rows.some(r=>r.value)){
-
-    if(!confirm("現在の候補を置き換えますか？")){
-      return;
-    }
-
-  }
-
-  const result = parseText(
-    $("raw").value,
-    ym
-  );
-
-  rows = videoMode
-    ? mergeCandidates(rows,result)
-    : result;
-
-  renderRows();
-};
-
-// 読み取り結果の編集
-
+function normalizeShift(s){const t=clean(s);return shiftTimes(t)?.formatted||t.replace(/\n+/g,' ').trim()}
+function timeHint(s){const t=shiftTimes(resolve(s));return t?'出勤 '+t.start+' ／ 退勤 '+(t.next?'翌日 ':'')+t.end:isOff(s)?'休日':clean(s)?'勤務時間未確定（記号・時刻を確認）':'未認識：入力してください'}
+
+const resolve=s=>{let t=clean(s);return normalizeShift(Object.prototype.hasOwnProperty.call(store.codes,t)?store.codes[t]:t)};let isOff=s=>/^(休|休み|休日|公休|有休|有給|有給休暇|OFF|オフ|非番|×)$/i.test(resolve(s));const value=k=>Object.prototype.hasOwnProperty.call(store.shifts,k)?resolve(store.shifts[k]):'';function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3000)}function persist(){try{localStorage.setItem(KEY,JSON.stringify(store));return true}catch{toast('端末に保存できませんでした');return false}}function el(tag,text,cls){let a=document.createElement(tag);if(text!==undefined)a.textContent=text;if(cls)a.className=cls;return a}function render(){let t=now(),tm=add(t,1),s=value(key(tm));$('todayLabel').textContent=fmt(t);$('tomDate').textContent=fmt(tm);$('tomShift').textContent=s?(isOff(s)?'お休み':s):'未登録';$('tomNote').textContent=s?(isOff(s)?'明日は勤務なし':timeHint(s)):'写真・動画の取り込み、または手入力で登録';$('todayShift').textContent=value(key(t))||'未登録';let mon=add(t,-((t.getDay()+6)%7)),sun=add(mon,6),work=0,off=0;$('weekRange').textContent=short(mon)+' – '+short(sun);$('weekList').replaceChildren();for(let i=0;i<7;i++){let d=add(mon,i),k=key(d),v=value(k);let line=el('div',undefined,'weekline'+(k===key(t)?' today':''));let n=el('div',String(d.getDate()),'daynum');n.append(el('small',weekdays[d.getDay()]+'曜日'));let txt=el('div',v||'未登録','shift');if(v&&!isOff(v)&&!shiftTimes(v))txt.append(el('small','時間未確定','timeHint'));let tag=el('span',!v?'未登録':isOff(v)?'休み':'勤務','tag '+(!v?'none':isOff(v)?'off':''));let b=el('button','›','mini');b.setAttribute('aria-label',fmt(d)+'を編集');b.onclick=()=>edit(k);line.append(n,txt,tag,b);$('weekList').append(line);if(v)isOff(v)?off++:work++}$('workDays').textContent=work+'日';$('offDays').textContent=off+'日';renderCal();renderCodes()}
+function renderCal(){$('monthTitle').textContent=month.getFullYear()+'年 '+(month.getMonth()+1)+'月';let c=$('cal');c.replaceChildren();for(let i of ['月','火','水','木','金','土','日'])c.append(el('div',i,'calhead'));let first=new Date(month.getFullYear(),month.getMonth(),1,12),count=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();for(let i=0;i<(first.getDay()+6)%7;i++)c.append(el('div'));for(let n=1;n<=count;n++){let d=add(first,n-1),k=key(d),v=value(k),b=el('button',String(n), (v?(isOff(v)?'rest':'mark'):'')+(k===key(now())?' now':''));let times=shiftTimes(v);if(times){b.append(el('span',times.start));b.append(el('span',(times.next?'翌':'')+times.end))}else b.append(el('span',v||'—'));b.onclick=()=>edit(k);b.setAttribute('aria-label',fmt(d)+' '+(v||'未登録'));c.append(b)}}function show(id){for(let s of ['home','calendar','import','settings'])$(s).hidden=s!==id;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));render();window.scrollTo(0,0)}document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab));$('prev').onclick=()=>{month.setMonth(month.getMonth()-1);renderCal()};$('next').onclick=()=>{month.setMonth(month.getMonth()+1);renderCal()};$('goToday').onclick=()=>{month=new Date(now().getFullYear(),now().getMonth(),1,12);renderCal()};function edit(k){editKey=k;$('editTitle').textContent=fmt(date(k))+' の勤務';$('editValue').value=store.shifts[k]||'';$('editDialog').showModal()}$('editToday').onclick=()=>edit(key(now()));$('editTom').onclick=()=>edit(key(add(now(),1)));$('closeEdit').onclick=()=>$('editDialog').close();$('offBtn').onclick=()=>$('editValue').value='休み';$('clearDay').onclick=()=>{$('editValue').value='';saveEdit()};function saveEdit(){let v=normalizeShift($('editValue').value);if(v)store.shifts[editKey]=v;else delete store.shifts[editKey];let ok=persist();$('editDialog').close();render();if(ok)toast('保存しました')}$('editForm').onsubmit=e=>{e.preventDefault();saveEdit()};
+function renderCodes(){let c=$('codes');c.replaceChildren();for(let [k,v] of Object.entries(store.codes)){let r=el('div',undefined,'row');r.append(el('span',k+' → '+v));let b=el('button','削除','mini');b.onclick=()=>{delete store.codes[k];persist();render()};r.append(b);c.append(r)}if(!Object.keys(store.codes).length)c.append(el('small','まだ記号は登録されていません。'))}$('addCode').onclick=()=>{let k=clean($('codeKey').value),v=normalizeShift($('codeValue').value);if(!k||!v)return toast('記号と勤務内容を入力してください');Object.defineProperty(store.codes,k,{value:v,writable:true,enumerable:true,configurable:true});persist();$('codeKey').value=$('codeValue').value='';render();toast('記号を登録しました')};$('backup').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify(store,null,2)],{type:'application/json'}));let a=el('a');a.href=url;a.download='my-shift-'+key(now())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('restore').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let obj=JSON.parse(await f.text());if(!obj.shifts||!obj.codes||typeof obj.shifts!=='object'||typeof obj.codes!=='object'||Array.isArray(obj.shifts)||Array.isArray(obj.codes))throw Error();if(!Object.entries(obj.shifts).every(([k,v])=>valid(k)&&typeof v==='string')||!Object.values(obj.codes).every(v=>typeof v==='string'))throw Error();if(confirm('現在のデータをバックアップの内容に置き換えますか？')){store=obj;persist();render();toast('復元しました')}}catch{toast('バックアップ形式が正しくありません')}e.target.value=''};$('clearAll').onclick=()=>{if(confirm('すべての勤務を削除しますか？')){store.shifts={};store.details={};persist();render()}};
+$('startDate').value=key(new Date(now().getFullYear(),now().getMonth(),1));$('targetMonth').value=key(now()).slice(0,7);let imageURL='',videoURL='',videoMode=false,frameTime=0,photoReady=false;const vid=$('video');
+function refreshMedia(){let grid=$('mode').value==='grid';$('gridFields').hidden=!grid;$('textFields').hidden=grid;$('autoArea').hidden=!videoMode||grid;$('scan').textContent=videoMode?'この場面を読み取って追加':'写真を読み取る';$('scan').disabled=busy||!photoReady;$('autoScan').disabled=busy||!videoMode||!photoReady||!Number.isFinite(vid.duration)||vid.duration<=0;$('capture').disabled=busy;drawCrop()}
+$('mode').onchange=refreshMedia;
+function releaseMedia(){if(imageURL)URL.revokeObjectURL(imageURL);imageURL='';if(videoURL){vid.pause();vid.removeAttribute('src');vid.load();URL.revokeObjectURL(videoURL)}videoURL='';photoReady=false;crop=null;$('photo').removeAttribute('src');$('photoArea').hidden=true;}
+function showImage(src){photoReady=false;refreshMedia();$('photo').onload=()=>{photoReady=true;$('photoArea').hidden=false;crop=null;refreshMedia()};$('photo').onerror=()=>{photoReady=false;refreshMedia();toast('画像を開けません。JPEGやスクリーンショットをお試しください')};$('photo').src=src}
+$('file').onchange=e=>{let f=e.target.files[0];if(!f||busy)return;releaseMedia();videoMode=f.type.startsWith('video/')||/\.(mov|mp4|m4v|webm)$/i.test(f.name);$('videoArea').hidden=!videoMode;$('frameInfo').textContent='動画を再生・停止し、文字が鮮明な場面を取り込んでください。';if(videoMode){videoURL=URL.createObjectURL(f);vid.src=videoURL;vid.load()}else{imageURL=URL.createObjectURL(f);showImage(imageURL)}refreshMedia();e.target.value=''};
+vid.onerror=()=>{if(videoMode){toast('動画を開けません。MP4形式や画面収録をお試しください');refreshMedia()}};vid.onloadedmetadata=refreshMedia;
+function frameLabel(t){return Math.floor(t/60)+':'+pad(Math.floor(t%60))}
+$('capture').onclick=()=>{if(busy)return;vid.pause();if(vid.readyState<2||!vid.videoWidth||vid.seeking)return toast('動画を再生し、読み込み後にもう一度取り込んでください');try{let c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);frameTime=vid.currentTime;showImage(c.toDataURL('image/png'));c.width=c.height=1;$('frameInfo').textContent=frameLabel(frameTime)+' の場面を取り込みました。下の画像で範囲を選んでください。'}catch(e){toast('この場面を取り込めませんでした')}};
+function seekFrame(t){return new Promise((resolve,reject)=>{let timer;const done=(err)=>{clearTimeout(timer);vid.removeEventListener('seeked',ready);vid.removeEventListener('error',fail);err?reject(err):resolve()};const ready=()=>done();const fail=()=>done(Error('video seek'));if(Math.abs(vid.currentTime-t)<.02&&vid.readyState>=2&&!vid.seeking)return resolve();vid.addEventListener('seeked',ready);vid.addEventListener('error',fail);timer=setTimeout(()=>done(Error('seek timeout')),10000);try{vid.currentTime=t}catch(e){done(e)}})}
+function mergeCandidates(oldRows,newRows){let result=oldRows.map(r=>({...r}));for(let r of newRows){let v=normalizeShift(r.value),same=result.filter(x=>x.date===r.date);if(same.some(x=>normalizeShift(x.value)===v))continue;if(!v&&same.length)continue;if(v&&same.some(x=>!clean(x.value)))result=result.filter(x=>x.date!==r.date||clean(x.value));result.push({...r,value:v})}return result.sort((a,b)=>a.date.localeCompare(b.date))}
+function coords(e){let r=$('photo').getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}}let wrap=$('photoWrap');wrap.onpointerdown=e=>{if(busy)return;anchor=coords(e);wrap.setPointerCapture(e.pointerId);e.preventDefault()};wrap.onpointermove=e=>{if(!anchor)return;let p=coords(e);crop={x:Math.min(p.x,anchor.x),y:Math.min(p.y,anchor.y),w:Math.abs(p.x-anchor.x),h:Math.abs(p.y-anchor.y)};drawCrop()};wrap.onpointerup=wrap.onpointercancel=()=>{anchor=null;if(crop&&(crop.w<.005||crop.h<.005)){crop=null;drawCrop()}};$('resetCrop').onclick=()=>{crop=null;drawCrop()};$('numDays').oninput=drawCrop;function drawCrop(){let s=$('selection');s.replaceChildren();if(!crop){s.style.display='none';return}Object.assign(s.style,{display:'block',left:crop.x*100+'%',top:crop.y*100+'%',width:crop.w*100+'%',height:crop.h*100+'%'});if($('mode').value==='grid'){let n=Number($('numDays').value);if(n>=1&&n<=31)for(let i=1;i<n;i++){let g=el('div',undefined,'guide');g.style.left=i/n*100+'%';s.append(g)}}}function canvasFor(x,y,w,h,cell,img=$('photo')){let W=img.videoWidth||img.naturalWidth,H=img.videoHeight||img.naturalHeight;let sw=Math.max(1,w*W),sh=Math.max(1,h*H),scale=Math.min(cell?4:1.7,Math.max(1, (cell?110:1800)/Math.min(sw,sh)),2400/Math.max(sw,sh));let c=document.createElement('canvas');let margin=cell?12:0;c.width=Math.max(1,Math.round(sw*scale))+margin*2;c.height=Math.max(1,Math.round(sh*scale))+margin*2;let ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,x*W,y*H,sw,sh,margin,margin,c.width-margin*2,c.height-margin*2);return c}
+function progress(s,n){$('progressArea').hidden=false;$('status').textContent=s;$('bar').style.width=Math.max(0,Math.min(100,n))+'%'}function setBusy(v){busy=v;$('cancelScan').hidden=!v;for(let id of ['file','mode','startDate','numDays','targetMonth','resetCrop','parse','addRow','saveRows','confirmed'])$(id).disabled=v;vid.controls=!v;if(v)vid.pause();refreshMedia();$('review').querySelectorAll('input,button').forEach(x=>x.disabled=v);updateSave()}async function stopScan(){scanID++;let w=worker;worker=null;setBusy(false);progress('読み取りを中止しました',0);if(w)try{await w.terminate()}catch{}}$('cancelScan').onclick=stopScan;
+function parseText(t,ym){let out=[];let [yy,mm]=ym.split('-').map(Number);let lines=t.normalize('NFKC').split(/\n/);for(let i=0;i<lines.length;i++){let l=lines[i].trim();let m=l.match(/^(?:(\d{4})[\/年.-])?(\d{1,2})[\/月.-](\d{1,2})(?:日)?(?=\s|[（(]|[月火水木金土日]|$|[^\d])/);let y=yy,mo=mm,d,rest;if(m){y=Number(m[1]||yy);mo=Number(m[2]);d=Number(m[3]);rest=l.slice(m[0].length)}else{m=l.match(/^(\d{1,2})(?:日|\s+|(?=[(（]))/);if(!m)continue;d=Number(m[1]);rest=l.slice(m[0].length)}let k=`${y}-${pad(mo)}-${pad(d)}`;if(!valid(k))continue;rest=rest.replace(/^\s*\([月火水木金土日](?:曜(?:日)?)?\)\s*/,'').replace(/^\s*[月火水木金土日]曜(?:日)?\s*/,'').replace(/^\s*[月火水木金土日]\s+/,'').trim();// 時刻が日付の下にある一覧にも対応。次の日付行は取り込まない。
+let single=rest.match(new RegExp('^'+TIME_TOKEN+'$'))&&/[:時]|^\d{3,4}$/.test(rest);
+if(!rest||single){for(let j=1;j<=2&&i+j<lines.length;j++){let candidate=lines[i+j].trim();if(!candidate)break;let combined=[rest,...lines.slice(i+1,i+j+1)].join(' ').trim();if(shiftTimes(combined)){rest=combined;i+=j;break}if(!rest&&j===1&&isOff(candidate)){rest=candidate;i++;break}}}
+out.push({date:k,value:normalizeShift(rest)})}return out}
+$('scan').onclick=()=>runScan(false);$('autoScan').onclick=()=>runScan(true);async function runScan(auto){if(busy||!photoReady)return;let grid=$('mode').value==='grid',n=Number($('numDays').value),first=$('startDate').value,ym=$('targetMonth').value;if(grid&&(!crop||!Number.isInteger(n)||n<1||n>31||!valid(first)))return toast('自分の勤務欄を囲み、開始日と日数を設定してください');if(!grid&&!/^\d{4}-\d{2}$/.test(ym))return toast('対象年月を設定してください');if(!window.Tesseract)return toast('読み取り機能の読み込みに失敗しました。通信を確認してください');if(auto&&(grid||!videoMode||!Number.isFinite(vid.duration)||vid.duration<=0))return;if(!videoMode&&rows.some(r=>r.value)&&!confirm('現在の未保存の読み取り結果を置き換えますか？'))return;let id=++scanID;let area=crop||{x:0,y:0,w:1,h:1};setBusy(true);progress('日本語の読み取り機能を準備中…',2);let w;try{w=await Tesseract.createWorker(['jpn','eng'],1,{logger:m=>{if(id===scanID&&m.status!=='recognizing text')progress('読み取り準備中…',Math.max(2,Math.round((m.progress||0)*12)))}});if(id!==scanID){await w.terminate();return}worker=w;let result=[];if(grid){await w.setParameters({tessedit_pageseg_mode:'6'});for(let i=0;i<n;i++){if(id!==scanID)return;progress(`${i+1} / ${n} 日目を読み取り中`,15+80*i/n);let c=canvasFor(area.x+(i+.025)*area.w/n,area.y+area.h*.04,area.w/n*.95,area.h*.92,true);let r=await w.recognize(c);if(id!==scanID)return;result.push({date:key(add(date(first),i)),value:normalizeShift(r.data.text)});c.width=c.height=1}$('rawArea').hidden=true}else{await w.setParameters({tessedit_pageseg_mode:'6'});let texts=[];if(auto){let duration=vid.duration, count=Math.max(1,Math.min(12,Math.ceil(duration/1.5))),times=Array.from({length:count},(_,i)=>Math.min(Math.max(0,duration-.05),(i+.5)*duration/count));for(let i=0;i<times.length;i++){if(id!==scanID)return;progress(`動画 ${i+1} / ${times.length} 場面を読み取り中`,15+80*i/times.length);await seekFrame(times[i]);if(id!==scanID)return;let c=canvasFor(area.x,area.y,area.w,area.h,false,vid);let r=await w.recognize(c);c.width=c.height=1;if(id!==scanID)return;texts.push(r.data.text);result=mergeCandidates(result,parseText(r.data.text,ym))}}else{progress('画像の文字を読み取り中…',30);let c=canvasFor(area.x,area.y,area.w,area.h,false);let r=await w.recognize(c);c.width=c.height=1;if(id!==scanID)return;texts.push(r.data.text);result=parseText(r.data.text,ym)}$('raw').value=texts.join('\n');$('rawArea').hidden=false}rows=videoMode?mergeCandidates(rows,result):result;renderRows();progress(result.length?`${result.length}件の候補を読み取りました。元の画像・動画と照合してください。重複や異なる候補は確認が必要です。`:'日付を抽出できませんでした。認識文字を修正するか、日付を追加してください。',100)}catch(e){if(id===scanID)progress('読み取りに失敗しました。通信・写真や動画の形式・選択範囲を確認してください。',0)}finally{if(id===scanID){worker=null;setBusy(false);if(w)try{await w.terminate()}catch{}}}}
+$('parse').onclick=()=>{if(!videoMode&&rows.some(r=>r.value)&&!confirm('現在の候補を置き換えますか？'))return;rows=videoMode?mergeCandidates(rows,parseText($('raw').value,$('targetMonth').value)):parseText($('raw').value,$('targetMonth').value);renderRows()};function chosen(r){return r.keep!==false}
+function selectedRows(){return rows.filter(chosen)}
 function updateSave(){
-
-  $("saveRows").disabled =
-    busy ||
-    !$("confirmed").checked ||
-    !rows.some(r=>valid(r.date) && clean(r.value));
+  const selected=selectedRows();
+  $('selectionTools').hidden=!rows.length;
+  $('selectionCount').textContent=`${selected.length} / ${rows.length} 件を選択中（保存可能 ${selected.filter(r=>valid(r.date)&&clean(r.value)).length}件）`;
+  for(const id of ['selectAll','selectNone','selectWork','selectOff','selectKnown','selectWeek'])$(id).disabled=busy;
+  $('saveRows').disabled=busy||!$('confirmed').checked||!selected.some(r=>valid(r.date)&&clean(r.value));
+  $('saveRows').textContent=`選択した勤務を保存（${selected.filter(r=>valid(r.date)&&clean(r.value)).length}件）`;
 }
-
 function renderRows(){
-
-  $("confirmed").checked = false;
-
-  const container = $("review");
-
-  container.replaceChildren();
-
+  $('confirmed').checked=false;let c=$('review');c.replaceChildren();
   rows.forEach((r,i)=>{
-
-    const line = el("div",undefined,"review");
-
-    const d = el("input");
-
-    d.type = "date";
-    d.value = r.date;
-    d.disabled = busy;
-
-    d.oninput = ()=>{
-
-      r.date = d.value;
-
-      $("confirmed").checked = false;
-
-      updateSave();
-
-    };
-
-    const v = el("input");
-
-    v.value = r.value;
-    v.placeholder = "9:00〜18:00";
-    v.disabled = busy;
-
-    const hint = el(
-      "small",
-      timeHint(r.value),
-      "reviewHint"
-    );
-
-    function refreshHint(){
-
-      hint.textContent = timeHint(r.value);
-
-      hint.classList.toggle(
-        "warning",
-        !isOff(r.value) && !shiftTimes(resolve(r.value))
-      );
-
-    }
-
-    v.oninput = ()=>{
-
-      r.value = v.value;
-
-      refreshHint();
-
-      $("confirmed").checked = false;
-
-      updateSave();
-
-    };
-
-    v.onblur = ()=>{
-
-      r.value = normalizeShift(v.value);
-
-      v.value = r.value;
-
-      refreshHint();
-
-    };
-
-    const del = el("button","×");
-
-    del.disabled = busy;
-
-    del.onclick = ()=>{
-
-      rows.splice(i,1);
-
-      renderRows();
-
-    };
-
-    line.append(d,v,del,hint);
-
-    refreshHint();
-
-    container.append(line);
-
+    const card=el('div',undefined,'pickReview');
+    const head=el('label',undefined,'pickHead');
+    const check=el('input');check.type='checkbox';check.checked=chosen(r);check.disabled=busy;
+    const status=el('span',chosen(r)?'保存する':'保存しない');head.append(check,status);
+    const line=el('div',undefined,'review');
+    let a=el('input');a.type='date';a.value=r.date;a.setAttribute('aria-label','日付 '+(i+1));a.disabled=busy;
+    a.oninput=()=>{r.date=a.value;$('confirmed').checked=false;updateSave()};
+    let b=el('input');b.value=r.value;b.placeholder='未認識：勤務内容を入力';b.setAttribute('aria-label','勤務 '+(i+1));b.disabled=busy;
+    let del=el('button','×');del.setAttribute('aria-label','候補を削除');del.disabled=busy;del.onclick=()=>{rows.splice(i,1);renderRows()};
+    let hint=el('small',timeHint(r.value),'reviewHint');
+    b.oninput=()=>{r.value=b.value;hint.textContent=timeHint(r.value);$('confirmed').checked=false;updateSave()};
+    function refresh(){card.classList.toggle('excluded',!chosen(r));status.textContent=chosen(r)?'保存する':'保存しない'}
+    check.onchange=()=>{r.keep=check.checked;refresh();$('confirmed').checked=false;updateSave()};
+    line.append(a,b,del,hint);card.append(head,line);
+    if(r.source){card.append(el('small','認識した文字：'+r.source,'rawSource'))}
+    refresh();c.append(card);
   });
-
-  if(!rows.length){
-
-    container.append(
-      el("small","読み取り結果がここに表示されます。")
-    );
-
-  }
-
-  updateSave();
+  if(!rows.length)c.append(el('small','写真や動画を読み取ると候補がここに表示されます。'));updateSave();
 }
-
-$("addRow").onclick = ()=>{
-
-  const last = rows.at(-1)?.date;
-
-  rows.push({
-    date:last && valid(last)
-      ?key(add(date(last),1))
-      :key(now()),
-    value:""
+function selectBy(fn){if(busy)return;rows.forEach(r=>r.keep=!!fn(r));renderRows()}
+$('selectAll').onclick=()=>selectBy(()=>true);
+$('selectNone').onclick=()=>selectBy(()=>false);
+$('selectWork').onclick=()=>selectBy(r=>!!shiftTimes(resolve(r.value)));
+$('selectOff').onclick=()=>selectBy(r=>isOff(r.value));
+$('selectKnown').onclick=()=>selectBy(r=>isOff(r.value)||!!shiftTimes(resolve(r.value)));
+$('selectWeek').onclick=()=>{let d=now(),start=key(add(d,-((d.getDay()+6)%7))),end=key(add(d,6-((d.getDay()+6)%7)));selectBy(r=>valid(r.date)&&r.date>=start&&r.date<=end)};
+$('addRow').onclick=()=>{let last=rows.at(-1)?.date;rows.push({date:last&&valid(last)?key(add(date(last),1)):key(now()),value:'',keep:true});renderRows()};
+$('confirmed').onchange=updateSave;
+$('saveRows').onclick=()=>{
+  if(busy||!$('confirmed').checked)return;
+  let selected=selectedRows();
+  if(selected.some(r=>!valid(r.date)||!clean(r.value)))return toast('選択した候補に未入力の日付・勤務があります。修正するかチェックを外してください');
+  let good=selected.filter(r=>valid(r.date)&&clean(r.value));if(!good.length)return;
+  let unclear=good.filter(r=>!isOff(r.value)&&!shiftTimes(resolve(r.value)));if(unclear.length&&!confirm(`${unclear.length}日分は勤務時間を確定できていません。記号や認識文字のまま保存しますか？`))return;
+  let keys=good.map(r=>r.date);if(new Set(keys).size!==keys.length)return toast('同じ日付に複数候補があります。正しいものだけにチェックしてください');
+  let conflicts=good.filter(r=>store.shifts[r.date]&&store.shifts[r.date]!==clean(r.value));if(conflicts.length&&!confirm(`${conflicts.length}日分の登録済み勤務を上書きしますか？`))return;
+  for(let r of good)store.shifts[r.date]=normalizeShift(r.value);if(!persist())return;rows=[];renderRows();show('home');toast(good.length+'日分を保存しました');
+};renderRows();render();window.addEventListener('focus',render);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});setInterval(render,60000);
+</script>
+<script>
+// 勤務計画表専用モード（既存のシフトメモに追加）
+(()=>{
+  const mode=$('mode');
+  mode.add(new Option('勤務計画表（項目を選択して保存）','plan'));
+  const panel=document.createElement('div');
+  panel.className='stack';
+  panel.innerHTML=`<p class="notice">写真の各列を読み取ってから、保存する項目を選択できます。見本と違う構図の場合は画像上で各列を囲み、対応するボタンを押してください。各列の範囲は同じ期間を含めます。</p><div class="fields"><button id="planDate">日付列を設定</button><button id="planShift">勤務計画列を設定</button><button id="planHours">計画時間列を設定</button><button id="planBudget">日割予算列を設定</button><button id="planPromo">販促計画列を設定</button></div><button id="planReset">写真の見本位置に戻す</button><small id="planInfo"></small>`;
+  mode.closest('label').after(panel);
+  const defaults=()=>({d:{x:.125,y:.032,w:.165,h:.798},s:{x:.607,y:.036,w:.205,h:.803},h:{x:.818,y:.036,w:.109,h:.803},b:{x:.49,y:.036,w:.116,h:.803},p:{x:.29,y:.032,w:.195,h:.803}});
+  let zones=defaults();
+  const zoneKeys=['d','s','h','b','p'];const zoneNames={d:'日付',s:'勤務計画',h:'計画時間',b:'日割予算',p:'販促計画'};const colors=['#2859d4','#16865d','#b66d00','#9b4fc0','#777'];const overlays=zoneKeys.map((k,i)=>{
+    const n=document.createElement('div');
+    n.style.cssText=`position:absolute;pointer-events:none;border:2px solid ${colors[i]};z-index:2;box-sizing:border-box`;
+    const label=el('small',zoneNames[k]);label.style.cssText='position:absolute;top:0;left:0;background:'+colors[i]+';color:white;line-height:1.3;font-size:9px';n.append(label);$('photoWrap').append(n);return n;
   });
-
-  renderRows();
-};
-
-$("confirmed").onchange = updateSave;
-
-// 勤務保存
-
-$("saveRows").onclick = ()=>{
-
-  if(!$("confirmed").checked || busy) return;
-
-  const good = rows.filter(
-    r=>valid(r.date) && clean(r.value)
-  );
-
-  if(!good.length) return;
-
-  if(rows.some(r=>clean(r.value) && !valid(r.date))){
-
-    return toast("正しくない日付があります");
-
+  const oldRefresh=refreshMedia;
+  function redraw(){
+    const on=mode.value==='plan';panel.hidden=!on;
+    zoneKeys.forEach((k,i)=>{const a=zones[k],n=overlays[i];n.hidden=!on||!photoReady;Object.assign(n.style,{left:a.x*100+'%',top:a.y*100+'%',width:a.w*100+'%',height:a.h*100+'%'})});
+    ['planDate','planShift','planHours','planBudget','planPromo','planReset'].forEach(k=>$(k).disabled=busy||!photoReady);
+    if(on){$('gridFields').hidden=true;$('textFields').hidden=false;$('autoArea').hidden=true;$('planInfo').textContent='対象年月を表に合わせてから読み取り。動画は場面ごとに取り込みます。';$('scan').textContent='表の項目を読み取る';}
   }
-
-  const dates = good.map(r=>r.date);
-
-  if(new Set(dates).size!==dates.length){
-
-    return toast(
-      "同じ日付の候補が複数あります。正しいものだけ残してください"
-    );
-
+  refreshMedia=function(){oldRefresh();redraw()};
+  mode.onchange=()=>{crop=null;refreshMedia()};
+  const oldShow=showImage;
+  showImage=function(src){zones=defaults();oldShow(src)};
+  function setZone(k){if(!crop||crop.w<.02||crop.h<.02)return toast('先に画像上で対象の列を囲んでください');zones[k]={...crop};crop=null;drawCrop();redraw();toast(zoneNames[k]+'列を設定しました')}
+  $('planDate').onclick=()=>setZone('d');$('planShift').onclick=()=>setZone('s');$('planHours').onclick=()=>setZone('h');$('planBudget').onclick=()=>setZone('b');$('planPromo').onclick=()=>setZone('p');$('planReset').onclick=()=>{zones=defaults();crop=null;drawCrop();redraw()};
+  const oldIsOff=isOff;
+  isOff=s=>oldIsOff(s)||/^(年次有給(?:休暇)?|長期休日|長期休暇)$/.test(resolve(s));
+  const oldTimes=shiftTimes;
+  shiftTimes=function(s){return oldTimes(clean(s).replace(/[Ss](?=\s*\d{1,2}\s*:)/g,''))};
+  const oldNormalize=normalizeShift;
+  normalizeShift=function(s){const t=clean(s),r=shiftTimes(t);return r&&/[Ss](?=\s*\d{1,2}\s*:)/.test(t)?t.replace(/\n+/g,' ').replace(/\s+/g,''):oldNormalize(t)};
+  function planValue(raw){
+    const t=clean(raw).replace(/\s+/g,'').replace(/[〜～~−–—―ー一]/g,'-');
+    const holiday=t.match(/年次有給(?:休暇)?|長期休日|長期休暇|有給休暇|有給|公休|休日|休み/);
+    if(holiday)return holiday[0];
+    const a=t.match(/(?:[Ss])?\d{1,2}:\d{2}(?:-|から|至)(?:翌日?)?(?:[Ss])?\d{1,2}:\d{2}/);
+    if(a&&shiftTimes(a[0]))return normalizeShift(a[0].replace('-','〜'));
+    return '';
   }
-
-  const unclear = good.filter(
-    r=>!isOff(r.value) && !shiftTimes(resolve(r.value))
-  );
-
-  if(unclear.length){
-
-    if(!confirm(
-      `${unclear.length}日分の勤務時間が未確定です。このまま保存しますか？`
-    )) return;
-
+  function planDate(raw,ym){
+    const t=clean(raw).replace(/\s+/g,'');
+    const m=t.match(/(\d{1,2})[\/月.](\d{1,2})(?!\d)/);
+    if(!m)return '';
+    const [yy,mm]=ym.split('-').map(Number),mo=+m[1],day=+m[2];
+    let y=yy;if(mo-mm>6)y--;if(mm-mo>6)y++;
+    const k=`${y}-${pad(mo)}-${pad(day)}`;return valid(k)?k:'';
   }
-
-  const conflicts = good.filter(
-    r=>store.shifts[r.date] &&
-    normalizeShift(store.shifts[r.date])!==normalizeShift(r.value)
-  );
-
-  if(conflicts.length){
-
-    if(!confirm(
-      `${conflicts.length}日分の登録済み勤務を上書きしますか？`
-    )) return;
-
+  function imageCanvas(a,img=$('photo')){
+    const W=img.naturalWidth||img.videoWidth,H=img.naturalHeight||img.videoHeight;
+    const sw=a.w*W,sh=a.h*H,scale=Math.min(3,2800/Math.max(sw,sh));
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*scale));c.height=Math.max(1,Math.round(sh*scale));
+    const ctx=c.getContext('2d',{willReadFrequently:true});ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,a.x*W,a.y*H,sw,sh,0,0,c.width,c.height);
+    const p=ctx.getImageData(0,0,c.width,c.height),d=p.data;
+    for(let i=0;i<d.length;i+=4){const v=Math.max(0,Math.min(255,(d[i]*.299+d[i+1]*.587+d[i+2]*.114-65)*1.55+25));d[i]=d[i+1]=d[i+2]=v;}
+    ctx.putImageData(p,0,0);return c;
   }
-
-  for(const r of good){
-
-    store.shifts[r.date] = normalizeShift(r.value);
-
-  }
-
-  if(!persist()) return;
-
-  rows = [];
-
-  renderRows();
-
-  show("home");
-
-  toast(`${good.length}日分の勤務を保存しました`);
-};
-
-// バックアップ
-
-$("backup").onclick = ()=>{
-
-  const blob = new Blob(
-    [JSON.stringify(store,null,2)],
-    {type:"application/json"}
-  );
-
-  const url = URL.createObjectURL(blob);
-
-  const a = el("a");
-
-  a.href = url;
-  a.download = `my-shift-${key(now())}.json`;
-
-  a.click();
-
-  setTimeout(()=>{
-    URL.revokeObjectURL(url);
-  },1000);
-};
-
-$("restore").onchange = async e=>{
-
-  try{
-
-    const f = e.target.files[0];
-
-    if(!f) return;
-
-    const data = JSON.parse(await f.text());
-
-    if(
-      !data.shifts ||
-      !data.codes ||
-      typeof data.shifts!=="object" ||
-      typeof data.codes!=="object" ||
-      Array.isArray(data.shifts) ||
-      Array.isArray(data.codes)
-    ){
-      throw new Error();
+  function tsvLines(tsv,h){
+    const groups=new Map();
+    for(const l of String(tsv||'').split('\n').slice(1)){
+      const a=l.split('\t');if(a.length<12||+a[0]!==5||!a[11].trim())continue;
+      const k=a.slice(1,5).join('/'),top=+a[7],bottom=top+(+a[9]);
+      if(!groups.has(k))groups.set(k,{top,bottom,words:[]});
+      const g=groups.get(k);g.top=Math.min(g.top,top);g.bottom=Math.max(g.bottom,bottom);g.words.push(a.slice(11).join('\t'));
     }
-
-    if(!Object.entries(data.shifts).every(
-      ([k,v])=>valid(k) && typeof v==="string"
-    )){
-      throw new Error();
-    }
-
-    if(!Object.values(data.codes).every(
-      v=>typeof v==="string"
-    )){
-      throw new Error();
-    }
-
-    if(confirm("バックアップの内容で置き換えますか？")){
-
-      store = data;
-
-      if(persist()){
-
-        render();
-
-        toast("バックアップを復元しました");
-
+    return [...groups.values()].map(g=>({y:(g.top+g.bottom)/2/h,text:g.words.join(' ')})).sort((a,b)=>a.y-b.y);
+  }
+  async function scanPlan(){
+    if(busy||!photoReady)return;
+    const ym=$('targetMonth').value;if(!/^\d{4}-\d{2}$/.test(ym))return toast('対象年月を設定してください');
+    if(!window.Tesseract)return toast('インターネット接続を確認してください');
+    if(!videoMode&&rows.some(r=>r.value)&&!confirm('未保存の候補を置き換えますか？'))return;
+    const id=++scanID;setBusy(true);progress('勤務計画表の読み取り準備中…',2);let w;
+    try{
+      w=await Tesseract.createWorker(['jpn','eng'],1);
+      if(id!==scanID){await w.terminate();return}worker=w;
+      async function read(a,psm){
+        await w.setParameters({tessedit_pageseg_mode:String(psm)});
+        const c=imageCanvas(a);try{const r=await w.recognize(c,{}, {text:true,tsv:true});return {lines:tsvLines(r.data.tsv,c.height),text:r.data.text};}finally{c.width=c.height=1;}
       }
+      progress('日付列を読み取り中…',15);
+      let dr=await read(zones.d,6);if(id!==scanID)return;
+      let ds=dr.lines.map(l=>({...l,date:planDate(l.text,ym)})).filter(l=>l.date);
+      if(ds.length<3){const retry=await read(zones.d,11);if(id!==scanID)return;const more=retry.lines.map(l=>({...l,date:planDate(l.text,ym)})).filter(l=>l.date);if(more.length>ds.length)ds=more;}
+      ds=ds.filter((d,i)=>ds.findIndex(x=>x.date===d.date)===i);
+      if(!ds.length){progress('日付を認識できません。青枠を確認し、鮮明な写真で再試行してください。',0);return;}
+      progress('勤務計画列を読み取り中…',35);
+      const sr=await read(zones.s,6);if(id!==scanID)return;
+      const ss=sr.lines.map(l=>({...l,value:planValue(l.text)})).filter(l=>l.value);
+      const extra={};
+      for(const k of ['h','b','p']){progress(zoneNames[k]+'列を読み取り中…',k==='h'?40:k==='b'?45:50);extra[k]=(await read(zones[k],6)).lines;if(id!==scanID)return;}
+      function extract(k,t){t=clean(t).replace(/\s+/g,'');if(k==='h'){const m=t.match(/^(\d{1,2})[:：](\d{2})$/);return m&&+m[2]<60?m[1]+':'+m[2]:'';}if(k==='b'){return /^-?\d[\d,]*(?:\.\d+)?$/.test(t)?t:'';}return clean(t);}
+      function position(k,d){const a=zones[k],z=zones.d;return (z.y+d.y*z.h+.018*((a.x+a.w/2)-(z.x+z.w/2))-a.y)/a.h;}
+      function nearValue(k,d,step){const a=zones[k],y=position(k,d),tol=step*zones.d.h/a.h*.44;const candidates=extra[k].filter(l=>Math.abs(l.y-y)<tol);return candidates.length===1?extract(k,candidates[0].text):'';}
 
-    }
-
-  }catch{
-
-    toast("バックアップを読み込めませんでした");
-
+      const gaps=ds.slice(1).map((l,i)=>l.y-ds[i].y).filter(x=>x>0).sort((a,b)=>a-b);
+      const step=gaps.length?gaps[Math.floor((gaps.length-1)/2)]:.04;
+      const result=[];
+      for(let i=0;i<ds.length;i++){
+        if(id!==scanID)return;
+        const d=ds[i];let v='',source='';
+        const targetY=position('s',d), stepS=step*zones.d.h/zones.s.h;
+        const near=ss.filter(l=>Math.abs(l.y-targetY)<stepS*.43).sort((a,b)=>Math.abs(a.y-targetY)-Math.abs(b.y-targetY));
+        if(near.length===1){v=near[0].value;source=near[0].text;}
+        if(!v){
+          const lo=Math.max(0,targetY-stepS*.44),hi=Math.min(1,targetY+stepS*.44),a=zones.s;
+          if(hi>lo){
+          const r=await read({x:a.x,y:a.y+lo*a.h,w:a.w,h:(hi-lo)*a.h},7);
+          if(id!==scanID)return;v=planValue(r.text);source=r.text;}
+        }
+        const fields={hours:nearValue('h',d,step),budget:nearValue('b',d,step),promo:nearValue('p',d,step)};
+        result.push({date:d.date,value:v,fields,source:clean(d.text)+' / '+clean(source)});progress(`勤務計画 ${i+1}/${ds.length} 日`,55+43*(i+1)/ds.length);
+      }
+      if(videoMode){for(const r of result){const same=rows.find(x=>x.date===r.date&&(!x.value||!r.value||x.value===r.value)&&Object.keys(r.fields).every(k=>!x.fields?.[k]||!r.fields[k]||x.fields[k]===r.fields[k]));if(same){same.value=same.value||r.value;same.fields=same.fields||{};for(const [k,v] of Object.entries(r.fields))if(v&&!same.fields[k])same.fields[k]=v;}else rows.push(r);}rows.sort((a,b)=>a.date.localeCompare(b.date));}else rows=result;renderRows();$('rawArea').hidden=true;
+      progress(`${result.length}日分の日付、${result.filter(r=>r.value).length}日分の勤務を認識。保存する項目を選択してください。`,100);
+    }catch(e){if(id===scanID){console.error(e);progress('読み取りに失敗しました。通信や選択範囲を確認してください。',0)}}finally{if(id===scanID){worker=null;setBusy(false);if(w)try{await w.terminate()}catch{}}}
   }
+  const oldScan=$('scan').onclick;
+  $('scan').onclick=()=>mode.value==='plan'?scanPlan():oldScan();
+  mode.value='plan';refreshMedia();render();
+})();
 
-  e.target.value = "";
-};
 
-$("clearAll").onclick = ()=>{
-
-  if(confirm("すべての勤務データを削除しますか？")){
-
-    store.shifts = {};
-
-    if(persist()){
-
-      render();
-
-      toast("勤務データを削除しました");
-
-    }
-
-  }
-
-};
-
-// 日付変更時の自動更新
-
-window.addEventListener("focus",render);
-
-document.addEventListener("visibilitychange",()=>{
-
-  if(!document.hidden) render();
-
-});
-
-setInterval(render,60000);
-
-renderRows();
-refreshMedia();
-render();
+(()=>{
+ const baseRender=render;
+ render=function(){baseRender();const t=shiftTimes(value(key(add(now(),1))));$('tomTimes').hidden=!t;if(t){$('tomStart').textContent=t.start;$('tomEnd').textContent=(t.next?'翌':'')+t.end;}};
+ function syncTimes(){const t=shiftTimes(resolve($('editValue').value));$('editStart').value=t?.start||'';$('editEnd').value=t?.end||'';$('editNext').checked=!!t?.next;}
+ function syncValue(){const a=$('editStart').value,b=$('editEnd').value;if(a&&b){$('editValue').value=a+'〜'+($('editNext').checked?'翌':'')+b;}}
+ const baseEdit=edit;edit=function(k){baseEdit(k);syncTimes();};$('editValue').oninput=syncTimes;$('editStart').oninput=syncValue;$('editEnd').oninput=syncValue;$('editNext').onchange=syncValue;$('offBtn').onclick=()=>{$('editValue').value='休み';syncTimes()};
+ render();
+})();
 
 </script>
-
-</body>
-</html>
+<script>
+(()=>{
+ const options=[['value','勤務計画（出勤・退勤／休日）'],['hours','計画時間（勤務時間）'],['budget','日割予算（千円）'],['promo','販促計画']];
+ const selected={value:true,hours:false,budget:false,promo:false};
+ const panel=el('div',undefined,'stack');panel.id='fieldPicker';panel.hidden=true;
+ $('selectionTools').before(panel);
+ const style=el('style');style.textContent=`#fieldPicker{padding:14px;border:1px solid #d8e1ee;border-radius:14px;background:#f5f8ff}#fieldPicker label{display:flex;align-items:center;gap:10px;padding:5px 0}#fieldPicker input{width:22px;height:22px;accent-color:#2859d4}.fieldPreview{display:grid;gap:8px}.fieldPreview label{display:grid;gap:4px;font-size:12px}.fieldPreview .ignored{opacity:.55}.extraInfo{display:block;font-size:12px;margin-top:4px;overflow-wrap:anywhere}.hero .extraInfo{color:#dce7fc}`;document.head.append(style);
+ const controls={};
+ const heading=el('h3','保存する項目を選択');panel.append(heading,el('small','日付は勤務をカレンダーに紐づけるため必須です。それ以外の項目は自由に選べます。'));
+ const dateLabel=el('label');const dateCheck=el('input');dateCheck.type='checkbox';dateCheck.checked=true;dateCheck.disabled=true;dateLabel.append(dateCheck,el('span','日付（必須）'));panel.append(dateLabel);
+ for(const [k,label] of options){const l=el('label');const c=el('input');c.type='checkbox';c.checked=selected[k];controls[k]=c;l.append(c,el('span',label));panel.append(l);c.onchange=()=>{selected[k]=c.checked;renderRows()};}
+ const count=el('small');panel.append(count);
+ const isPlan=()=>rows.some(r=>r.fields);
+ const baseRows=renderRows,baseSave=updateSave,baseCommit=$('saveRows').onclick,baseAdd=$('addRow').onclick;
+ const get=(r,k)=>clean(k==='value'?r.value:r.fields?.[k]);
+ const eligible=r=>valid(r.date)&&options.some(([k])=>selected[k]&&get(r,k));
+ updateSave=function(){
+   if(!isPlan()){panel.hidden=true;baseSave();return;}
+   panel.hidden=false;$('selectionTools').hidden=true;
+   for(const c of Object.values(controls))c.disabled=busy;
+   const n=rows.filter(eligible).length;
+   count.textContent=options.filter(([k])=>selected[k]).length+'項目 / '+n+'日分が保存対象';
+   $('saveRows').disabled=busy||!$('confirmed').checked||!n;
+   $('saveRows').textContent='選択した項目を保存（'+n+'日分）';
+ };
+ renderRows=function(){
+   if(!isPlan()){panel.hidden=true;baseRows();return;}
+   $('confirmed').checked=false;const target=$('review');target.replaceChildren();
+   for(const [i,r] of rows.entries()){
+     const card=el('div',undefined,'pickReview');const head=el('div',undefined,'row');const d=el('input');d.type='date';d.value=r.date;d.disabled=busy;d.oninput=()=>{r.date=d.value;$('confirmed').checked=false;updateSave()};
+     const del=el('button','×','mini');del.disabled=busy;del.onclick=()=>{rows.splice(i,1);renderRows()};head.append(d,del);card.append(head);
+     const fields=el('div',undefined,'fieldPreview');
+     for(const [k,label] of options){const l=el('label',undefined,selected[k]?'':'ignored');l.append(el('span',label+(selected[k]?' · 保存':' · 除外')));const input=el('input');input.value=get(r,k);input.placeholder='未認識・空欄';input.disabled=busy;input.oninput=()=>{if(k==='value')r.value=input.value;else{r.fields=r.fields||{};r.fields[k]=input.value;}$('confirmed').checked=false;updateSave()};l.append(input);fields.append(l);}
+     card.append(fields);target.append(card);
+   }updateSave();
+ };
+ $('addRow').onclick=()=>{if(!isPlan()){baseAdd();return;}const last=rows.at(-1)?.date;rows.push({date:last&&valid(last)?key(add(date(last),1)):key(now()),value:'',fields:{}});renderRows()};
+ $('saveRows').onclick=()=>{
+   if(!isPlan()){baseCommit();return;}
+   if(busy||!$('confirmed').checked)return;
+   if(rows.some(r=>!valid(r.date)&&options.some(([k])=>selected[k]&&get(r,k))))return toast('日付を修正してください');
+   const good=rows.filter(eligible);if(!good.length)return;
+   if(new Set(good.map(r=>r.date)).size!==good.length)return toast('同じ日付の候補が複数あります。不要な候補を削除してください');
+   const missing=rows.reduce((n,r)=>n+options.filter(([k])=>selected[k]&&!get(r,k)).length,0);
+   if(missing&&!confirm('選択した項目に空欄が'+missing+'件あります。空欄は保存せず、読み取れた情報だけ保存しますか？'))return;
+   if(selected.value&&good.some(r=>r.value&&!isOff(r.value)&&!shiftTimes(resolve(r.value)))&&!confirm('未確定の勤務時間があります。元の文字のまま保存しますか？'))return;
+   const oldDetails=store.details||{};
+   const conflict=good.some(r=>options.some(([k])=>{if(!selected[k]||!get(r,k))return false;const old=k==='value'?store.shifts[r.date]:oldDetails[r.date]?.[k];return old&&clean(old)!==get(r,k)}));
+   if(conflict&&!confirm('選択した項目の既存データを更新しますか？'))return;
+   const previous=JSON.stringify(store);store.details=oldDetails;
+   for(const r of good){if(selected.value&&get(r,'value'))store.shifts[r.date]=normalizeShift(r.value);for(const [k] of options){if(k==='value'||!selected[k]||!get(r,k))continue;store.details[r.date]=store.details[r.date]||{};store.details[r.date][k]=get(r,k);}}
+   if(!persist()){store=JSON.parse(previous);return;}rows=[];renderRows();show('home');toast(good.length+'日分の選択した項目を保存しました');
+ };
+ const baseRender=render;
+ function extras(k){const x=store.details?.[k];if(!x)return '';return [['hours','計画時間',''],['budget','日割予算','千円'],['promo','販促計画','']].filter(([k])=>typeof x[k]==='string'&&x[k]!=='').map(([k,l,u])=>l+' '+x[k]+u).join(' ／ ');}
+ render=function(){baseRender();document.querySelectorAll('.extraInfo').forEach(n=>n.remove());const today=now(),mon=add(today,-((today.getDay()+6)%7));for(const [id,d] of [['tomShift',add(today,1)],['todayShift',today]]){const txt=extras(key(d));if(txt)$(id).after(el('small',txt,'extraInfo'));}Array.from($('weekList').children).forEach((line,i)=>{const txt=extras(key(add(mon,i)));if(txt)(line.querySelector('.shift')||line).append(el('small',txt,'extraInfo'));});};
+ // 詳細の修正・削除は再読み取りでも可能。日別編集画面には保存済みの項目も表示する。
+ const baseEdit=edit;edit=function(k){baseEdit(k);let n=$('extraEditor');if(!n){n=el('div',undefined,'stack');n.id='extraEditor';$('editForm').querySelector('button[type=submit]').before(n);}n.replaceChildren();for(const [id,label] of options.filter(([k])=>k!=='value')){const l=el('label',label);const v=el('input');v.dataset.extra=id;v.value=store.details?.[k]?.[id]||'';l.append(v);n.append(l);}};
+ const submit=$('editForm').onsubmit;$('editForm').onsubmit=function(e){if($('extraEditor')){store.details=store.details||{};const obj={};for(const v of $('extraEditor').querySelectorAll('input'))if(clean(v.value))obj[v.dataset.extra]=clean(v.value);if(Object.keys(obj).length)store.details[editKey]=obj;else delete store.details[editKey];}submit(e);};
+ $('confirmed').onchange=updateSave;renderRows();render();
+})();
+</script>
+</body></html>
