@@ -1,426 +1,336 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f4f5f8">
+<meta name="theme-color" content="#f4f5f7">
 <title>シフトメモ</title>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
 
 <style>
-:root {
-  --bg: #f4f5f8;
-  --ink: #172338;
-  --muted: #788398;
-  --blue: #2859d4;
-  --line: #e5e9ef;
-  --green: #17674f;
+:root{
+  --bg:#f4f5f7;
+  --ink:#172338;
+  --muted:#69758a;
+  --blue:#2859d4;
+  --line:#e5e9ef;
+  --green:#17674f;
 }
-
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;
 }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font: 15px/1.6 -apple-system, BlinkMacSystemFont, sans-serif;
+main{
+  max-width:620px;
+  margin:auto;
+  padding:24px 16px 120px;
 }
-
-main {
-  max-width: 620px;
-  margin: auto;
-  padding: 24px 16px 120px;
+h1,h2,h3,p{margin:0}
+h1{font-size:28px;letter-spacing:-1px}
+h2{font-size:19px}
+small,.muted{color:var(--muted)}
+.brand{
+  color:var(--blue);
+  font-size:11px;
+  letter-spacing:3px;
+  font-weight:bold;
 }
-
-h1, h2, h3, p {
-  margin: 0;
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:22px;
 }
-
-h1 {
-  font-size: 28px;
-  letter-spacing: -1px;
+.card{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:18px;
+  margin-bottom:14px;
 }
-
-h2 {
-  font-size: 19px;
+.hero{
+  background:#21375b;
+  color:white;
+  padding:24px;
+  border:0;
 }
-
-small, .muted {
-  color: var(--muted);
+.hero small{color:#bdcde7}
+.hero strong{
+  font-size:clamp(25px,7vw,34px);
+  display:block;
+  margin:15px 0;
+  overflow-wrap:anywhere;
 }
-
-.brand {
-  color: var(--blue);
-  font-size: 11px;
-  letter-spacing: 3px;
-  font-weight: bold;
+.times{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  text-align:center;
+  border-top:1px solid #ffffff35;
+  padding:16px 0;
+  margin-top:15px;
 }
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 22px;
+.times b{
+  display:block;
+  font-size:25px;
 }
-
-.card {
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 18px;
-  margin-bottom: 14px;
+.times div+div{
+  border-left:1px solid #ffffff35;
 }
-
-.hero {
-  background: #21375b;
-  color: white;
-  padding: 24px;
-  border: 0;
+.row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
 }
-
-.hero small {
-  color: #bdcde7;
+.stack{display:grid;gap:12px}
+button,input,select,textarea{font:inherit}
+button{
+  border:0;
+  border-radius:12px;
+  padding:12px 15px;
+  background:#edf0f5;
+  color:var(--ink);
+  font-weight:700;
+  min-height:44px;
+  cursor:pointer;
 }
-
-.hero strong {
-  font-size: 34px;
-  display: block;
-  margin: 15px 0;
-  overflow-wrap: anywhere;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.stack {
-  display: grid;
-  gap: 12px;
-}
-
-button, input, select, textarea {
-  font: inherit;
-}
-
-button {
-  border: 0;
-  border-radius: 12px;
-  padding: 12px 15px;
-  background: #edf0f5;
-  color: var(--ink);
-  font-weight: 700;
-  min-height: 44px;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: .4;
-}
-
-.primary {
-  background: var(--blue);
-  color: white;
-}
-
-.light {
-  background: white;
-  color: #21375b;
-}
-
-.danger {
-  color: #b63846;
-  background: #fff0f1;
-}
-
-.full {
-  width: 100%;
-}
-
+button:disabled{opacity:.4}
+.primary{background:var(--blue);color:white}
+.light{background:white;color:#21375b}
+.danger{color:#b63846;background:#fff0f1}
+.full{width:100%}
 input:not([type=file]):not([type=checkbox]),
-select, textarea {
-  width: 100%;
-  border: 1px solid #d9dfe8;
-  padding: 11px;
-  border-radius: 10px;
-  background: white;
-  color: var(--ink);
-  font-size: 16px;
-  min-width: 0;
+select,textarea{
+  width:100%;
+  border:1px solid #d9dfe8;
+  padding:11px;
+  border-radius:10px;
+  background:white;
+  color:var(--ink);
+  font-size:16px;
+  min-width:0;
 }
-
-label {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
+label{
+  display:block;
+  font-size:13px;
+  font-weight:600;
 }
-
-.weekline {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 5px;
-  border-bottom: 1px solid var(--line);
+.weekline{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 5px;
+  border-bottom:1px solid var(--line);
 }
-
-.weekline:last-child {
-  border: 0;
+.weekline:last-child{border:0}
+.today{
+  background:#f0f4ff;
+  border-radius:12px;
 }
-
-.today {
-  background: #f0f4ff;
-  border-radius: 12px;
+.daynum{
+  font-size:19px;
+  font-weight:bold;
+  width:48px;
+  flex-shrink:0;
 }
-
-.daynum {
-  font-size: 19px;
-  font-weight: bold;
-  width: 48px;
-  flex-shrink: 0;
+.daynum small{
+  display:block;
+  font-size:11px;
+  font-weight:normal;
 }
-
-.daynum small {
-  display: block;
-  font-size: 11px;
-  font-weight: normal;
+.shift{flex:1;overflow-wrap:anywhere}
+.tag{
+  font-size:11px;
+  background:#e9efff;
+  color:var(--blue);
+  padding:5px 9px;
+  border-radius:8px;
+  font-weight:bold;
+  white-space:nowrap;
 }
-
-.shift {
-  flex: 1;
-  overflow-wrap: anywhere;
+.off{background:#e7f5ed;color:var(--green)}
+.none{background:#eef0f3;color:var(--muted)}
+nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:center;
+  background:#ffffffef;
+  backdrop-filter:blur(15px);
+  border-top:1px solid var(--line);
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  z-index:10;
 }
-
-.tag {
-  font-size: 11px;
-  background: #e9efff;
-  color: var(--blue);
-  padding: 5px 9px;
-  border-radius: 8px;
-  font-weight: bold;
-  white-space: nowrap;
+nav button{
+  background:none;
+  color:var(--muted);
+  flex:1;
+  max-width:150px;
+  padding:7px 2px;
+  font-size:11px;
 }
-
-.off {
-  background: #e7f5ed;
-  color: var(--green);
+nav button span{
+  display:block;
+  font-size:23px;
+  line-height:1.3;
 }
-
-.none {
-  background: #eef0f3;
-  color: var(--muted);
+nav button.active{
+  color:var(--blue);
+  background:#edf2ff;
 }
-
-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  background: #ffffffef;
-  backdrop-filter: blur(15px);
-  border-top: 1px solid var(--line);
-  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-  z-index: 10;
+.calendar{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:4px;
+  margin-top:18px;
 }
-
-nav button {
-  background: none;
-  color: var(--muted);
-  flex: 1;
-  max-width: 150px;
-  padding: 7px 2px;
-  font-size: 11px;
+.calendar button{
+  padding:5px 1px;
+  min-height:72px;
+  min-width:0;
+  background:#f4f5f8;
+  font-size:14px;
+  overflow:hidden;
 }
-
-nav button span {
-  display: block;
-  font-size: 23px;
-  line-height: 1.3;
+.calendar button span{
+  display:block;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  font-weight:normal;
+  font-size:10px;
 }
-
-nav button.active {
-  color: var(--blue);
-  background: #edf2ff;
+.calendar button.work{
+  background:#e8efff;
+  color:var(--blue);
 }
-
-.calendar {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  margin-top: 18px;
+.calendar button.rest{
+  background:#e7f5ed;
+  color:var(--green);
 }
-
-.calendar button {
-  padding: 5px 1px;
-  min-height: 70px;
-  min-width: 0;
-  background: #f4f5f8;
-  font-size: 14px;
-  overflow: hidden;
+.calendar button.current{
+  outline:2px solid var(--blue);
 }
-
-.calendar button span {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-weight: normal;
-  font-size: 10px;
+.calhead{
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:8px 0;
 }
-
-.calendar button.work {
-  background: #e8efff;
-  color: var(--blue);
+.upload{
+  display:block;
+  border:2px dashed #b7c6e4;
+  background:#f5f8ff;
+  padding:25px 10px;
+  color:var(--blue);
+  border-radius:15px;
+  text-align:center;
+  cursor:pointer;
 }
-
-.calendar button.rest {
-  background: #e7f5ed;
-  color: var(--green);
+.upload input{display:none}
+video{
+  width:100%;
+  max-height:350px;
+  border-radius:12px;
+  background:#142033;
 }
-
-.calendar button.current {
-  outline: 2px solid var(--blue);
+.photoWrap{
+  position:relative;
+  touch-action:none;
+  overflow:hidden;
+  border-radius:10px;
+  line-height:0;
+  background:#eee;
 }
-
-.calhead {
-  text-align: center;
-  color: var(--muted);
-  font-size: 12px;
-  padding: 8px 0;
+.photoWrap img{
+  width:100%;
+  display:block;
 }
-
-.upload {
-  display: block;
-  border: 2px dashed #b7c6e4;
-  background: #f5f8ff;
-  padding: 25px 10px;
-  color: var(--blue);
-  border-radius: 15px;
-  text-align: center;
-  cursor: pointer;
+.selection{
+  position:absolute;
+  border:2px solid #2859d4;
+  background:#2859d420;
+  box-shadow:0 0 0 2000px #0004;
+  pointer-events:none;
 }
-
-.upload input {
-  display: none;
+.guide{
+  position:absolute;
+  top:0;
+  bottom:0;
+  border-left:1px dashed #2859d4;
 }
-
-video {
-  width: 100%;
-  max-height: 350px;
-  border-radius: 12px;
-  background: #142033;
+.fields{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
 }
-
-.photoWrap {
-  position: relative;
-  touch-action: none;
-  overflow: hidden;
-  border-radius: 10px;
-  line-height: 0;
-  background: #eee;
+.notice{
+  background:#fff6e0;
+  color:#795713;
+  padding:12px;
+  border-radius:10px;
+  font-size:12px;
 }
-
-.photoWrap img {
-  width: 100%;
-  display: block;
+.progress{
+  height:8px;
+  border-radius:10px;
+  overflow:hidden;
+  background:#e5eaf2;
 }
-
-.selection {
-  position: absolute;
-  border: 2px solid #2859d4;
-  background: #2859d420;
-  box-shadow: 0 0 0 2000px #0004;
-  pointer-events: none;
+.progress div{
+  background:var(--blue);
+  width:0%;
+  height:100%;
+  transition:width .2s;
 }
-
-.guide {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-left: 1px dashed #2859d4;
+.review{
+  display:grid;
+  grid-template-columns:minmax(125px,1fr) minmax(0,1fr) 40px;
+  align-items:center;
+  gap:6px;
+  margin-bottom:12px;
 }
-
-.fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+.review button{padding:5px}
+.reviewHint{
+  grid-column:1/-1;
+  font-size:12px;
+  color:var(--muted);
 }
-
-.notice {
-  background: #fff6e0;
-  color: #795713;
-  padding: 12px;
-  border-radius: 10px;
-  font-size: 12px;
+.warning{color:#9a6511}
+dialog{
+  width:min(92vw,450px);
+  border:0;
+  border-radius:22px;
+  padding:22px;
+  color:var(--ink);
 }
-
-.progress {
-  height: 8px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #e5eaf2;
+dialog::backdrop{background:#14203388}
+.toast{
+  position:fixed;
+  bottom:105px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#172338;
+  color:white;
+  padding:12px 18px;
+  border-radius:12px;
+  z-index:20;
+  text-align:center;
+  max-width:90vw;
 }
-
-.progress div {
-  background: var(--blue);
-  width: 0%;
-  height: 100%;
-  transition: width .2s;
-}
-
-.review {
-  display: grid;
-  grid-template-columns: minmax(125px, 1fr) minmax(0, 1fr) 40px;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-.review button {
-  padding: 5px;
-}
-
-dialog {
-  width: min(92vw, 450px);
-  border: 0;
-  border-radius: 22px;
-  padding: 22px;
-  color: var(--ink);
-}
-
-dialog::backdrop {
-  background: #14203388;
-}
-
-.toast {
-  position: fixed;
-  bottom: 105px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #172338;
-  color: white;
-  padding: 12px 18px;
-  border-radius: 12px;
-  z-index: 20;
-  text-align: center;
-  max-width: 90vw;
-}
-
-[hidden] {
-  display: none !important;
-}
+[hidden]{display:none!important}
 </style>
 </head>
 
 <body>
-
 <main>
 
 <header class="header">
@@ -431,8 +341,6 @@ dialog::backdrop {
   <span class="tag" id="todayLabel"></span>
 </header>
 
-<!-- ホーム画面 -->
-
 <section id="home">
 
   <div class="card hero">
@@ -440,10 +348,23 @@ dialog::backdrop {
       <h2>明日の勤務</h2>
       <small id="tomDate"></small>
     </div>
+
     <strong id="tomShift">未登録</strong>
     <p id="tomNote"></p>
+
+    <div class="times" id="tomTimes" hidden>
+      <div>
+        <small>出勤時間</small>
+        <b id="tomStart">--:--</b>
+      </div>
+      <div>
+        <small>退勤時間</small>
+        <b id="tomEnd">--:--</b>
+      </div>
+    </div>
+
     <br>
-    <button class="light" id="editTomorrow">
+    <button class="light full" id="editTomorrow">
       確認・編集
     </button>
   </div>
@@ -461,7 +382,9 @@ dialog::backdrop {
       <h2>今週の勤務</h2>
       <small id="weekRange"></small>
     </div>
+
     <div id="weekList"></div>
+
     <br>
     <div class="row">
       <small id="workCount"></small>
@@ -474,8 +397,6 @@ dialog::backdrop {
   </button>
 
 </section>
-
-<!-- カレンダー -->
 
 <section id="calendar" hidden>
 
@@ -492,13 +413,9 @@ dialog::backdrop {
     <small>日付をタップすると勤務を編集できます。</small>
   </div>
 
-  <button class="full" id="goToday">
-    今月に戻る
-  </button>
+  <button class="full" id="goToday">今月に戻る</button>
 
 </section>
-
-<!-- 写真・動画読み取り -->
 
 <section id="import" hidden>
 
@@ -507,16 +424,13 @@ dialog::backdrop {
     <h2>シフト表を読み取る</h2>
 
     <p class="muted">
-      写真や画面収録から勤務を登録できます。
+      写真・動画から出勤時間と退勤時間を読み取ります。
     </p>
 
     <label class="upload">
       ＋ 写真・動画を選択
-      <input
-        type="file"
-        id="file"
-        accept="image/*,video/*,.mov,.mp4"
-      >
+      <input type="file" id="file"
+        accept="image/*,video/*,.mov,.mp4">
     </label>
 
     <div id="videoArea" class="stack" hidden>
@@ -553,20 +467,18 @@ dialog::backdrop {
       シフト表の形式
 
       <select id="mode">
-        <option value="grid">
-          横並びの勤務表
-        </option>
-        <option value="text">
-          日付ごとの縦一覧
-        </option>
+        <option value="grid">横並びの勤務表</option>
+        <option value="text">日付ごとの縦一覧</option>
       </select>
+
     </label>
 
     <div id="gridFields" class="stack">
 
       <p class="notice">
-        自分の勤務欄だけを囲んでください。
-        氏名や日付見出しは含めず、最初の日から最後の日まで選択してください。
+        自分の勤務欄を囲んでください。
+        出勤・退勤時間が上下2段の場合は両方を含めてください。
+        氏名や日付見出しは含めません。
         等幅の列に対応しています。
       </p>
 
@@ -579,7 +491,8 @@ dialog::backdrop {
 
         <label>
           読み取る日数
-          <input type="number" id="numDays" min="1" max="31" value="7">
+          <input type="number" id="numDays"
+            min="1" max="31" value="7">
         </label>
 
       </div>
@@ -606,7 +519,7 @@ dialog::backdrop {
       </button>
 
       <small>
-        縦一覧専用です。動画から最大12場面を抽出して読み取ります。
+        縦一覧専用です。動画から最大12場面を抽出します。
       </small>
 
     </div>
@@ -623,8 +536,8 @@ dialog::backdrop {
     </div>
 
     <small>
-      写真・動画は端末のブラウザ内で処理します。
-      OCR機能の取得にはインターネット接続が必要です。
+      写真・動画はブラウザ内で処理します。
+      文字認識機能の取得にはインターネット接続が必要です。
     </small>
 
   </div>
@@ -632,6 +545,11 @@ dialog::backdrop {
   <div class="card stack">
 
     <h2>読み取り結果</h2>
+
+    <p class="muted">
+      出勤・退勤時刻を自動で抽出します。
+      元の勤務表と照合してください。
+    </p>
 
     <div id="rawArea" hidden>
 
@@ -643,14 +561,10 @@ dialog::backdrop {
       <br>
 
       <button class="full" id="parse">
-        文字から日付を再抽出
+        文字から日付・勤務時間を再抽出
       </button>
 
     </div>
-
-    <small>
-      日付と勤務内容を確認し、間違いがあれば修正してください。
-    </small>
 
     <div id="review"></div>
 
@@ -670,8 +584,6 @@ dialog::backdrop {
   </div>
 
 </section>
-
-<!-- 設定 -->
 
 <section id="settings" hidden>
 
@@ -720,7 +632,8 @@ dialog::backdrop {
 
     <label class="upload">
       バックアップを読み込む
-      <input type="file" id="restore" accept=".json,application/json">
+      <input type="file" id="restore"
+        accept=".json,application/json">
     </label>
 
     <button class="danger" id="clearAll">
@@ -732,8 +645,6 @@ dialog::backdrop {
 </section>
 
 </main>
-
-<!-- 下部メニュー -->
 
 <nav>
 
@@ -759,36 +670,49 @@ dialog::backdrop {
 
 </nav>
 
-<!-- 勤務編集 -->
-
 <dialog id="editDialog">
 
   <form id="editForm" class="stack">
 
     <div class="row">
       <h2 id="editTitle"></h2>
-      <button type="button" id="closeEdit">
-        閉じる
-      </button>
+      <button type="button" id="closeEdit">閉じる</button>
     </div>
 
     <label>
       勤務内容
-      <input id="editValue" placeholder="9:00〜18:00 / 休み">
+      <input id="editValue"
+        placeholder="9:00〜18:00 / 休み">
+    </label>
+
+    <div class="fields">
+
+      <label>
+        出勤時間
+        <input type="time" id="editStart">
+      </label>
+
+      <label>
+        退勤時間
+        <input type="time" id="editEnd">
+      </label>
+
+    </div>
+
+    <label>
+      <input type="checkbox" id="editNext">
+      翌日退勤（夜勤）
     </label>
 
     <div class="row">
-      <button type="button" id="offBtn">
-        休み
-      </button>
+      <button type="button" id="offBtn">休み</button>
+
       <button type="button" class="danger" id="clearDay">
         未登録にする
       </button>
     </div>
 
-    <button type="submit" class="primary full">
-      保存
-    </button>
+    <button type="submit" class="primary full">保存</button>
 
   </form>
 
@@ -804,16 +728,17 @@ const $ = id => document.getElementById(id);
 const STORAGE_KEY = "my-shift-v1";
 
 let store = {
-  shifts: {},
-  codes: {}
+  shifts:{},
+  codes:{}
 };
 
-try {
+try{
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-  if (saved && saved.shifts && saved.codes) {
+
+  if(saved && saved.shifts && saved.codes){
     store = saved;
   }
-} catch {}
+}catch{}
 
 let rows = [];
 let editKey = "";
@@ -822,100 +747,243 @@ let anchor = null;
 let worker = null;
 let busy = false;
 let scanID = 0;
-
 let videoMode = false;
 let mediaURL = "";
 let photoReady = false;
 
 const vid = $("video");
 
-const weekdays = [
-  "日", "月", "火", "水", "木", "金", "土"
-];
+const weekdays = ["日","月","火","水","木","金","土"];
 
-const pad = n => String(n).padStart(2, "0");
+const pad = n => String(n).padStart(2,"0");
 
-function now() {
+function now(){
   return new Date();
 }
 
-function key(d) {
+function key(d){
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 }
 
-function date(s) {
+function date(s){
   const [y,m,d] = s.split("-").map(Number);
   return new Date(y,m-1,d,12);
 }
 
-function add(d,n) {
+function add(d,n){
   const r = new Date(d);
   r.setDate(r.getDate()+n);
   return r;
 }
 
-function fmt(d) {
+function fmt(d){
   return `${d.getMonth()+1}/${d.getDate()} (${weekdays[d.getDay()]})`;
 }
 
-function valid(s) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(s) && key(date(s)) === s;
+function valid(s){
+  return /^\d{4}-\d{2}-\d{2}$/.test(s)
+    && key(date(s)) === s;
 }
 
-function clean(s) {
+function clean(s){
   return String(s ?? "").normalize("NFKC").trim();
 }
 
-function resolve(s) {
-  const t = clean(s);
-  return Object.hasOwn(store.codes,t)
-    ? store.codes[t]
-    : t;
+// 勤務時刻の読み取り
+
+function clockToken(t,end=false){
+
+  t = clean(t)
+    .replace(/\s+/g,"")
+    .replace(/時(?=\d)/,":")
+    .replace(/分$/,"")
+    .replace(/時$/,":00");
+
+  let m = t.match(/^(\d{1,2}):(\d{2})$/);
+  let h,min;
+
+  if(m){
+    h = Number(m[1]);
+    min = Number(m[2]);
+  }else if(/^\d{3,4}$/.test(t)){
+    h = Number(t.slice(0,-2));
+    min = Number(t.slice(-2));
+  }else if(/^\d{1,2}$/.test(t)){
+    h = Number(t);
+    min = 0;
+  }else{
+    return null;
+  }
+
+  if(min>59 || h>(end?47:23)) return null;
+
+  return {
+    minutes:h*60+min,
+    text:pad(h%24)+":"+pad(min)
+  };
 }
 
-function isOff(s) {
+const TIME_TOKEN = String.raw`(?:\d{1,2}\s*[:時]\s*\d{2}\s*分?|\d{1,2}\s*時|\d{3,4}|\d{1,2})`;
+
+function shiftTimes(raw){
+
+  let t = clean(raw)
+    .replace(/[〜～~−–—―ー]/g,"-")
+    .replace(/[：]/g,":");
+
+  t = t
+    .replace(/^(?:早番|遅番|日勤|夜勤|通常勤務|勤務時間|勤務)\s*[:：]?\s*/,"")
+    .replace(/^\((.*)\)$/s,"$1")
+    .trim();
+
+  let m = t.match(
+    new RegExp(
+      "^("+TIME_TOKEN+")\\s*(?:-|から|至)\\s*(翌(?:日)?\\s*)?("+TIME_TOKEN+")\\s*(?:まで)?$"
+    )
+  );
+
+  let explicitNext = false;
+
+  if(m){
+
+    explicitNext = !!m[2];
+    m = [m[0],m[1],m[3]];
+
+  }else{
+
+    // 出勤・退勤が上下2段の場合
+
+    const strong = String.raw`(?:\d{1,2}\s*[:時]\s*\d{2}\s*分?|\d{1,2}\s*時|\d{3,4})`;
+
+    m = t.match(
+      new RegExp(
+        "^(?:出勤|開始)?\\s*("+strong+")\\s+(?:退勤|終了)?\\s*("+strong+")$"
+      )
+    );
+
+  }
+
+  if(!m) return null;
+
+  const a = clockToken(m[1]);
+  const b = clockToken(m[2],true);
+
+  if(!a || !b) return null;
+
+  let finish = b.minutes;
+
+  if(explicitNext && finish<1440){
+    finish += 1440;
+  }
+
+  if(finish<a.minutes){
+    finish += 1440;
+  }
+
+  const span = finish-a.minutes;
+
+  if(span<=0 || span>1440) return null;
+
+  const next = finish>=1440;
+
+  return {
+    start:a.text,
+    end:b.text,
+    next,
+    span,
+    formatted:a.text+"〜"+(next?"翌":"")+b.text
+  };
+}
+
+function normalizeShift(s){
+
+  const t = clean(s);
+
+  return shiftTimes(t)?.formatted
+    || t.replace(/\n+/g," ").trim();
+}
+
+function resolve(s){
+
+  const t = clean(s);
+
+  return normalizeShift(
+    Object.prototype.hasOwnProperty.call(store.codes,t)
+      ? store.codes[t]
+      : t
+  );
+}
+
+function isOff(s){
+
   return /^(休|休み|休日|公休|有休|有給|有給休暇|OFF|オフ|非番|×)$/i.test(resolve(s));
 }
 
-function value(k) {
-  return resolve(store.shifts[k] || "");
+function value(k){
+
+  return Object.prototype.hasOwnProperty.call(store.shifts,k)
+    ? resolve(store.shifts[k])
+    : "";
 }
 
-function el(tag,text,cls) {
+function timeHint(s){
+
+  const t = shiftTimes(resolve(s));
+
+  if(t){
+    return "出勤 "+t.start+" ／ 退勤 "+(t.next?"翌日 ":"")+t.end;
+  }
+
+  if(isOff(s)) return "休日";
+
+  return clean(s)
+    ? "勤務時間未確定：時刻や記号を確認してください"
+    : "未認識：勤務時間を入力してください";
+}
+
+function el(tag,text,cls){
+
   const node = document.createElement(tag);
 
-  if (text !== undefined) {
+  if(text!==undefined){
     node.textContent = text;
   }
 
-  if (cls) {
+  if(cls){
     node.className = cls;
   }
 
   return node;
 }
 
-function toast(s) {
+function toast(s){
+
   $("toast").textContent = s;
   $("toast").hidden = false;
 
   clearTimeout(toast.timer);
 
-  toast.timer = setTimeout(() => {
+  toast.timer = setTimeout(()=>{
     $("toast").hidden = true;
-  }, 3000);
+  },3000);
 }
 
-function persist() {
-  try {
+function persist(){
+
+  try{
+
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify(store)
     );
+
     return true;
-  } catch {
+
+  }catch{
+
     toast("端末に保存できませんでした");
     return false;
+
   }
 }
 
@@ -929,25 +997,36 @@ let month = new Date(
 $("startDate").value = key(month);
 $("targetMonth").value = key(now()).slice(0,7);
 
-// ホーム画面の更新
+// ホーム画面
 
-function render() {
+function render(){
 
   const today = now();
   const tomorrow = add(today,1);
 
   const t = value(key(tomorrow));
+  const times = shiftTimes(t);
 
   $("todayLabel").textContent = fmt(today);
   $("tomDate").textContent = fmt(tomorrow);
 
   $("tomShift").textContent = t
-    ? isOff(t) ? "お休み" : t
+    ? isOff(t)?"お休み":t
     : "未登録";
 
   $("tomNote").textContent = t
-    ? isOff(t) ? "明日は勤務なし" : "登録済みの勤務"
-    : "シフト表を読み取って登録してください";
+    ? isOff(t)
+      ?"明日は勤務なし"
+      :times?"登録済みの勤務":"勤務時間を確認してください"
+    :"シフト表を読み取って登録してください";
+
+  $("tomTimes").hidden = !times;
+
+  if(times){
+    $("tomStart").textContent = times.start;
+    $("tomEnd").textContent =
+      (times.next?"翌":"")+times.end;
+  }
 
   $("todayShift").textContent =
     value(key(today)) || "未登録";
@@ -967,7 +1046,7 @@ function render() {
   let work = 0;
   let off = 0;
 
-  for (let i=0; i<7; i++) {
+  for(let i=0;i<7;i++){
 
     const d = add(monday,i);
     const k = key(d);
@@ -976,7 +1055,7 @@ function render() {
     const line = el(
       "div",
       undefined,
-      "weekline" + (k === key(today) ? " today" : "")
+      "weekline"+(k===key(today)?" today":"")
     );
 
     const num = el("div",d.getDate(),"daynum");
@@ -991,21 +1070,27 @@ function render() {
       "shift"
     );
 
+    if(v && !isOff(v) && !shiftTimes(v)){
+      text.append(
+        el("small"," 時間未確定","warning")
+      );
+    }
+
     const tag = el(
       "span",
-      !v ? "未登録" : isOff(v) ? "休日" : "勤務",
-      "tag " + (!v ? "none" : isOff(v) ? "off" : "")
+      !v?"未登録":isOff(v)?"休日":"勤務",
+      "tag "+(!v?"none":isOff(v)?"off":"")
     );
 
     const button = el("button","›");
 
-    button.onclick = () => edit(k);
+    button.onclick = ()=>edit(k);
 
     line.append(num,text,tag,button);
 
     $("weekList").append(line);
 
-    if(v) {
+    if(v){
       if(isOff(v)) off++;
       else work++;
     }
@@ -1020,15 +1105,16 @@ function render() {
 
 // カレンダー
 
-function renderCalendar() {
+function renderCalendar(){
 
   const cal = $("cal");
+
   cal.replaceChildren();
 
   $("monthTitle").textContent =
     `${month.getFullYear()}年 ${month.getMonth()+1}月`;
 
-  for(const w of ["月","火","水","木","金","土","日"]) {
+  for(const w of ["月","火","水","木","金","土","日"]){
     cal.append(el("div",w,"calhead"));
   }
 
@@ -1045,11 +1131,11 @@ function renderCalendar() {
     0
   ).getDate();
 
-  for(let i=0; i<(first.getDay()+6)%7; i++) {
+  for(let i=0;i<(first.getDay()+6)%7;i++){
     cal.append(el("div"));
   }
 
-  for(let i=1; i<=count; i++) {
+  for(let i=1;i<=count;i++){
 
     const d = add(first,i-1);
     const k = key(d);
@@ -1058,52 +1144,65 @@ function renderCalendar() {
     const b = el(
       "button",
       i,
-      (v ? isOff(v) ? "rest" : "work" : "") +
-      (k === key(now()) ? " current" : "")
+      (v?isOff(v)?"rest":"work":"")
+      +(k===key(now())?" current":"")
     );
 
-    b.append(el("span",v || "—"));
+    const t = shiftTimes(v);
 
-    b.onclick = () => edit(k);
+    if(t){
+
+      b.append(el("span",t.start));
+      b.append(el("span",(t.next?"翌":"")+t.end));
+
+    }else{
+
+      b.append(el("span",v || "—"));
+
+    }
+
+    b.onclick = ()=>edit(k);
 
     cal.append(b);
   }
 }
 
-$("prev").onclick = () => {
+$("prev").onclick = ()=>{
   month.setMonth(month.getMonth()-1);
   renderCalendar();
 };
 
-$("next").onclick = () => {
+$("next").onclick = ()=>{
   month.setMonth(month.getMonth()+1);
   renderCalendar();
 };
 
-$("goToday").onclick = () => {
+$("goToday").onclick = ()=>{
+
   month = new Date(
     now().getFullYear(),
     now().getMonth(),
     1,
     12
   );
+
   renderCalendar();
 };
 
 // 画面切り替え
 
-function show(id) {
+function show(id){
 
   for(const tab of [
     "home","calendar","import","settings"
-  ]) {
-    $(tab).hidden = tab !== id;
+  ]){
+    $(tab).hidden = tab!==id;
   }
 
-  document.querySelectorAll("[data-tab]").forEach(b => {
+  document.querySelectorAll("[data-tab]").forEach(b=>{
     b.classList.toggle(
       "active",
-      b.dataset.tab === id
+      b.dataset.tab===id
     );
   });
 
@@ -1111,48 +1210,85 @@ function show(id) {
   window.scrollTo(0,0);
 }
 
-document.querySelectorAll("[data-tab]").forEach(b => {
-  b.onclick = () => show(b.dataset.tab);
+document.querySelectorAll("[data-tab]").forEach(b=>{
+  b.onclick = ()=>show(b.dataset.tab);
 });
 
-// 手動編集
+// 勤務の手動編集
 
-function edit(k) {
+function syncEditTimes(){
+
+  const t = shiftTimes(
+    resolve($("editValue").value)
+  );
+
+  $("editStart").value = t?t.start:"";
+  $("editEnd").value = t?t.end:"";
+  $("editNext").checked = !!t?.next;
+}
+
+function syncEditValue(){
+
+  const a = $("editStart").value;
+  const b = $("editEnd").value;
+
+  if(a && b){
+
+    $("editValue").value =
+      a+"〜"+($("editNext").checked?"翌":"")+b;
+
+  }
+}
+
+$("editValue").oninput = syncEditTimes;
+
+$("editStart").oninput = syncEditValue;
+
+$("editEnd").oninput = syncEditValue;
+
+$("editNext").onchange = syncEditValue;
+
+function edit(k){
 
   editKey = k;
 
   $("editTitle").textContent =
-    fmt(date(k)) + " の勤務";
+    fmt(date(k))+" の勤務";
 
   $("editValue").value =
     store.shifts[k] || "";
 
+  syncEditTimes();
+
   $("editDialog").showModal();
 }
 
-$("editTomorrow").onclick = () => {
+$("editTomorrow").onclick = ()=>{
   edit(key(add(now(),1)));
 };
 
-$("editToday").onclick = () => {
+$("editToday").onclick = ()=>{
   edit(key(now()));
 };
 
-$("closeEdit").onclick = () => {
+$("closeEdit").onclick = ()=>{
   $("editDialog").close();
 };
 
-$("offBtn").onclick = () => {
+$("offBtn").onclick = ()=>{
   $("editValue").value = "休み";
+  syncEditTimes();
 };
 
-function saveEdit() {
+function saveEdit(){
 
-  const v = clean($("editValue").value);
+  const v = normalizeShift(
+    $("editValue").value
+  );
 
-  if(v) {
+  if(v){
     store.shifts[editKey] = v;
-  } else {
+  }else{
     delete store.shifts[editKey];
   }
 
@@ -1164,19 +1300,20 @@ function saveEdit() {
   toast("勤務を保存しました");
 }
 
-$("editForm").onsubmit = e => {
+$("editForm").onsubmit = e=>{
   e.preventDefault();
   saveEdit();
 };
 
-$("clearDay").onclick = () => {
+$("clearDay").onclick = ()=>{
   $("editValue").value = "";
+  syncEditTimes();
   saveEdit();
 };
 
 // 勤務記号
 
-function renderCodes() {
+function renderCodes(){
 
   const container = $("codes");
 
@@ -1184,19 +1321,19 @@ function renderCodes() {
 
   const entries = Object.entries(store.codes);
 
-  if(!entries.length) {
+  if(!entries.length){
     container.append(
       el("small","勤務記号はまだ登録されていません。")
     );
   }
 
-  for(const [k,v] of entries) {
+  for(const [k,v] of entries){
 
     const row = el("div",undefined,"row");
     const text = el("span",`${k} → ${v}`);
     const button = el("button","削除");
 
-    button.onclick = () => {
+    button.onclick = ()=>{
       delete store.codes[k];
       persist();
       render();
@@ -1207,12 +1344,13 @@ function renderCodes() {
   }
 }
 
-$("addCode").onclick = () => {
+$("addCode").onclick = ()=>{
 
   const k = clean($("codeKey").value);
-  const v = clean($("codeValue").value);
 
-  if(!k || !v) {
+  const v = normalizeShift($("codeValue").value);
+
+  if(!k || !v){
     return toast("勤務記号と勤務内容を入力してください");
   }
 
@@ -1223,7 +1361,7 @@ $("addCode").onclick = () => {
     configurable:true
   });
 
-  persist();
+  if(!persist()) return;
 
   $("codeKey").value = "";
   $("codeValue").value = "";
@@ -1234,9 +1372,9 @@ $("addCode").onclick = () => {
 
 // 写真・動画選択
 
-function refreshMedia() {
+function refreshMedia(){
 
-  const grid = $("mode").value === "grid";
+  const grid = $("mode").value==="grid";
 
   $("gridFields").hidden = !grid;
   $("textFields").hidden = grid;
@@ -1245,15 +1383,15 @@ function refreshMedia() {
   $("scan").disabled = busy || !photoReady;
 
   $("scan").textContent = videoMode
-    ? "この場面を読み取って追加"
-    : "写真を読み取る";
+    ?"この場面を読み取って追加"
+    :"写真を読み取る";
 
   $("autoScan").disabled =
     busy ||
     !videoMode ||
     !photoReady ||
     !Number.isFinite(vid.duration) ||
-    vid.duration <= 0;
+    vid.duration<=0;
 
   $("capture").disabled = busy;
 
@@ -1262,20 +1400,20 @@ function refreshMedia() {
 
 $("mode").onchange = refreshMedia;
 
-function showImage(src) {
+function showImage(src){
 
   photoReady = false;
   crop = null;
 
   refreshMedia();
 
-  $("photo").onload = () => {
+  $("photo").onload = ()=>{
     photoReady = true;
     $("photoArea").hidden = false;
     refreshMedia();
   };
 
-  $("photo").onerror = () => {
+  $("photo").onerror = ()=>{
     photoReady = false;
     refreshMedia();
     toast("画像を開けませんでした");
@@ -1284,7 +1422,7 @@ function showImage(src) {
   $("photo").src = src;
 }
 
-$("file").onchange = e => {
+$("file").onchange = e=>{
 
   const f = e.target.files[0];
 
@@ -1296,7 +1434,7 @@ $("file").onchange = e => {
 
   $("photo").removeAttribute("src");
 
-  if(mediaURL) {
+  if(mediaURL){
     URL.revokeObjectURL(mediaURL);
   }
 
@@ -1313,14 +1451,18 @@ $("file").onchange = e => {
 
   $("videoArea").hidden = !videoMode;
 
-  if(videoMode) {
+  if(videoMode){
+
     vid.src = mediaURL;
     vid.load();
 
     $("frameInfo").textContent =
       "動画を停止して場面を取り込んでください。";
-  } else {
+
+  }else{
+
     showImage(mediaURL);
+
   }
 
   refreshMedia();
@@ -1330,23 +1472,25 @@ $("file").onchange = e => {
 
 vid.onloadedmetadata = refreshMedia;
 
-vid.onerror = () => {
-  if(videoMode && vid.src) {
+vid.onerror = ()=>{
+
+  if(videoMode && vid.src){
     toast("動画を開けません。MP4やMOVをお試しください");
   }
+
 };
 
-// 動画から静止画を切り出す
+// 動画から静止画を取り出す
 
-$("capture").onclick = () => {
+$("capture").onclick = ()=>{
 
   vid.pause();
 
   if(
-    vid.readyState < 2 ||
+    vid.readyState<2 ||
     !vid.videoWidth ||
     vid.seeking
-  ) {
+  ){
     return toast("動画を再生してから取り込んでください");
   }
 
@@ -1366,65 +1510,66 @@ $("capture").onclick = () => {
   canvas.height = 1;
 };
 
-// 読み取り範囲を指で指定する
+// 指で読み取り範囲を指定
 
-function coords(e) {
+function coords(e){
 
   const r = $("photo").getBoundingClientRect();
 
   return {
-    x: Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),
-    y: Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))
+    x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),
+    y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))
   };
 }
 
 const wrap = $("photoWrap");
 
-wrap.onpointerdown = e => {
+wrap.onpointerdown = e=>{
 
   if(busy) return;
 
   anchor = coords(e);
 
   wrap.setPointerCapture(e.pointerId);
+
   e.preventDefault();
 };
 
-wrap.onpointermove = e => {
+wrap.onpointermove = e=>{
 
   if(!anchor || busy) return;
 
   const p = coords(e);
 
   crop = {
-    x: Math.min(p.x,anchor.x),
-    y: Math.min(p.y,anchor.y),
-    w: Math.abs(p.x-anchor.x),
-    h: Math.abs(p.y-anchor.y)
+    x:Math.min(p.x,anchor.x),
+    y:Math.min(p.y,anchor.y),
+    w:Math.abs(p.x-anchor.x),
+    h:Math.abs(p.y-anchor.y)
   };
 
   drawCrop();
 };
 
-wrap.onpointerup = wrap.onpointercancel = () => {
+wrap.onpointerup = wrap.onpointercancel = ()=>{
 
   anchor = null;
 
-  if(crop && (crop.w < .005 || crop.h < .005)) {
+  if(crop && (crop.w<.005 || crop.h<.005)){
     crop = null;
   }
 
   drawCrop();
 };
 
-$("resetCrop").onclick = () => {
+$("resetCrop").onclick = ()=>{
   crop = null;
   drawCrop();
 };
 
 $("numDays").oninput = drawCrop;
 
-function drawCrop() {
+function drawCrop(){
 
   const selection = $("selection");
 
@@ -1435,31 +1580,36 @@ function drawCrop() {
   if(!crop) return;
 
   Object.assign(selection.style,{
-    left: crop.x*100+"%",
-    top: crop.y*100+"%",
-    width: crop.w*100+"%",
-    height: crop.h*100+"%"
+    left:crop.x*100+"%",
+    top:crop.y*100+"%",
+    width:crop.w*100+"%",
+    height:crop.h*100+"%"
   });
 
-  if($("mode").value === "grid") {
+  if($("mode").value==="grid"){
 
     const n = Number($("numDays").value);
 
-    if(n >= 1 && n <= 31) {
+    if(n>=1 && n<=31){
 
-      for(let i=1; i<n; i++) {
+      for(let i=1;i<n;i++){
+
         const guide = el("div",undefined,"guide");
+
         guide.style.left = i/n*100+"%";
+
         selection.append(guide);
+
       }
 
     }
+
   }
 }
 
-// OCR用画像の切り出し・拡大
+// OCR用の画像拡大
 
-function canvasFor(x,y,w,h,cell,img=$("photo")) {
+function canvasFor(x,y,w,h,cell,img=$("photo")){
 
   const W = img.videoWidth || img.naturalWidth;
   const H = img.videoHeight || img.naturalHeight;
@@ -1468,12 +1618,12 @@ function canvasFor(x,y,w,h,cell,img=$("photo")) {
   const sh = Math.max(1,h*H);
 
   const scale = Math.min(
-    cell ? 4 : 1.7,
-    Math.max(1,(cell ? 110 : 1800)/Math.min(sw,sh)),
+    cell?4:1.7,
+    Math.max(1,(cell?110:1800)/Math.min(sw,sh)),
     2400/Math.max(sw,sh)
   );
 
-  const margin = cell ? 12 : 0;
+  const margin = cell?12:0;
 
   const canvas = document.createElement("canvas");
 
@@ -1499,94 +1649,102 @@ function canvasFor(x,y,w,h,cell,img=$("photo")) {
   return canvas;
 }
 
-// 動画の指定時刻に移動する
+// 動画の時刻移動
 
-function seekFrame(t) {
+function seekFrame(t){
 
-  return new Promise((resolve,reject) => {
+  return new Promise((resolve,reject)=>{
 
     if(
-      Math.abs(vid.currentTime-t) < .02 &&
-      vid.readyState >= 2 &&
+      Math.abs(vid.currentTime-t)<.02 &&
+      vid.readyState>=2 &&
       !vid.seeking
-    ) {
+    ){
       return resolve();
     }
 
     let timer;
 
-    const done = error => {
+    const done = error=>{
+
       clearTimeout(timer);
+
       vid.removeEventListener("seeked",ready);
       vid.removeEventListener("error",fail);
 
       if(error) reject(error);
       else resolve();
+
     };
 
-    const ready = () => done();
-    const fail = () => done(new Error("Video error"));
+    const ready = ()=>done();
+
+    const fail = ()=>done(new Error("Video error"));
 
     vid.addEventListener("seeked",ready);
     vid.addEventListener("error",fail);
 
-    timer = setTimeout(() => {
+    timer = setTimeout(()=>{
       done(new Error("Video timeout"));
     },10000);
 
-    try {
+    try{
       vid.currentTime = t;
-    } catch(e) {
+    }catch(e){
       done(e);
     }
+
   });
 }
 
-// 重複データをまとめる
+// 重複した勤務をまとめる
 
-function mergeCandidates(oldRows,newRows) {
+function mergeCandidates(oldRows,newRows){
 
-  let result = oldRows.map(r => ({...r}));
+  let result = oldRows.map(r=>({...r}));
 
-  for(const r of newRows) {
+  for(const r of newRows){
 
-    const v = clean(r.value);
+    const v = normalizeShift(r.value);
 
     const same = result.filter(
-      x => x.date === r.date
+      x=>x.date===r.date
     );
 
-    if(same.some(x => clean(x.value) === v)) {
+    if(same.some(x=>normalizeShift(x.value)===v)){
       continue;
     }
 
     if(!v && same.length) continue;
 
-    if(v) {
+    if(v){
       result = result.filter(
-        x => x.date !== r.date || clean(x.value)
+        x=>x.date!==r.date || clean(x.value)
       );
     }
 
-    result.push({...r});
+    result.push({...r,value:v});
+
   }
 
   return result.sort(
-    (a,b) => a.date.localeCompare(b.date)
+    (a,b)=>a.date.localeCompare(b.date)
   );
 }
 
-// OCR文字から日付と勤務を抽出
+// 日付と勤務時刻を抽出
 
-function parseText(text,ym) {
+function parseText(text,ym){
 
   const result = [];
 
   const [yy,mm] = ym.split("-").map(Number);
 
-  for(const raw of text.normalize("NFKC").split(/\n/)) {
+  const lines = text.normalize("NFKC").split(/\n/);
 
-    const line = raw.trim();
+  for(let i=0;i<lines.length;i++){
+
+    const line = lines[i].trim();
 
     let match = line.match(
       /^(?:(\d{4})[\/年.-])?(\d{1,2})[\/月.-](\d{1,2})(?:日)?(?=\s|[（(]|[月火水木金土日]|$|[^\d])/
@@ -1597,7 +1755,7 @@ function parseText(text,ym) {
     let d;
     let rest;
 
-    if(match) {
+    if(match){
 
       y = Number(match[1] || yy);
       m = Number(match[2]);
@@ -1605,7 +1763,7 @@ function parseText(text,ym) {
 
       rest = line.slice(match[0].length);
 
-    } else {
+    }else{
 
       match = line.match(
         /^(\d{1,2})(?:日|\s+|(?=[(（]))/
@@ -1616,6 +1774,7 @@ function parseText(text,ym) {
       d = Number(match[1]);
 
       rest = line.slice(match[0].length);
+
     }
 
     const k = `${y}-${pad(m)}-${pad(d)}`;
@@ -1628,18 +1787,58 @@ function parseText(text,ym) {
       .replace(/^\s*[月火水木金土日]\s+/,"")
       .trim();
 
+    // 日付の下に出勤・退勤が書かれている場合
+
+    const single =
+      rest.match(new RegExp("^"+TIME_TOKEN+"$"))
+      && /[:時]|^\d{3,4}$/.test(rest);
+
+    if(!rest || single){
+
+      for(let j=1;j<=2 && i+j<lines.length;j++){
+
+        const candidate = lines[i+j].trim();
+
+        if(!candidate) break;
+
+        const combined = [
+          rest,
+          ...lines.slice(i+1,i+j+1)
+        ].join(" ").trim();
+
+        if(shiftTimes(combined)){
+
+          rest = combined;
+          i += j;
+          break;
+
+        }
+
+        if(!rest && j===1 && isOff(candidate)){
+
+          rest = candidate;
+          i++;
+          break;
+
+        }
+
+      }
+
+    }
+
     result.push({
       date:k,
-      value:rest
+      value:normalizeShift(rest)
     });
+
   }
 
   return result;
 }
 
-// 読み取りの進行状況
+// 読み取り状況
 
-function progress(text,n) {
+function progress(text,n){
 
   $("progressArea").hidden = false;
 
@@ -1649,7 +1848,7 @@ function progress(text,n) {
     Math.max(0,Math.min(100,n))+"%";
 }
 
-function setBusy(v) {
+function setBusy(v){
 
   busy = v;
 
@@ -1659,7 +1858,7 @@ function setBusy(v) {
     "file","mode","startDate","numDays",
     "targetMonth","resetCrop","parse",
     "addRow","confirmed","raw"
-  ]) {
+  ]){
     $(id).disabled = v;
   }
 
@@ -1667,7 +1866,7 @@ function setBusy(v) {
 
   if(v) vid.pause();
 
-  $("review").querySelectorAll("input,button").forEach(x => {
+  $("review").querySelectorAll("input,button").forEach(x=>{
     x.disabled = v;
   });
 
@@ -1675,7 +1874,7 @@ function setBusy(v) {
   updateSave();
 }
 
-$("cancelScan").onclick = async () => {
+$("cancelScan").onclick = async ()=>{
 
   scanID++;
 
@@ -1687,43 +1886,49 @@ $("cancelScan").onclick = async () => {
 
   progress("読み取りを中止しました",0);
 
-  if(w) {
-    try {
+  if(w){
+
+    try{
       await w.terminate();
-    } catch {}
+    }catch{}
+
   }
+
 };
 
-// 写真・動画のOCR読み取り
+// 写真・動画の読み取り
 
-$("scan").onclick = () => runScan(false);
+$("scan").onclick = ()=>runScan(false);
 
-$("autoScan").onclick = () => runScan(true);
+$("autoScan").onclick = ()=>runScan(true);
 
-async function runScan(auto) {
+async function runScan(auto){
 
   if(busy || !photoReady) return;
 
-  const grid = $("mode").value === "grid";
+  const grid = $("mode").value==="grid";
+
   const n = Number($("numDays").value);
+
   const first = $("startDate").value;
+
   const ym = $("targetMonth").value;
 
   if(grid && (
     !crop ||
     !Number.isInteger(n) ||
-    n < 1 ||
-    n > 31 ||
+    n<1 ||
+    n>31 ||
     !valid(first)
-  )) {
+  )){
     return toast("勤務欄を囲み、開始日と日数を設定してください");
   }
 
-  if(!grid && !/^\d{4}-\d{2}$/.test(ym)) {
+  if(!grid && !/^\d{4}-\d{2}$/.test(ym)){
     return toast("対象年月を設定してください");
   }
 
-  if(!window.Tesseract) {
+  if(!window.Tesseract){
     return toast("通信環境を確認してください");
   }
 
@@ -1731,13 +1936,15 @@ async function runScan(auto) {
     grid ||
     !videoMode ||
     !Number.isFinite(vid.duration) ||
-    vid.duration <= 0
+    vid.duration<=0
   )) return;
 
-  if(!videoMode && rows.some(r => r.value)) {
-    if(!confirm("現在の未保存の候補を置き換えますか？")) {
+  if(!videoMode && rows.some(r=>r.value)){
+
+    if(!confirm("現在の未保存の候補を置き換えますか？")){
       return;
     }
+
   }
 
   const id = ++scanID;
@@ -1752,43 +1959,55 @@ async function runScan(auto) {
 
   let w;
 
-  try {
+  try{
 
     w = await Tesseract.createWorker(
       ["jpn","eng"],
       1,
       {
-        logger:m => {
-          if(id === scanID && m.status !== "recognizing text") {
+        logger:m=>{
+
+          if(
+            id===scanID &&
+            m.status!=="recognizing text"
+          ){
+
             progress(
               "読み取り機能を準備中…",
               Math.max(2,(m.progress || 0)*12)
             );
+
           }
+
         }
       }
     );
 
-    if(id !== scanID) {
+    if(id!==scanID){
+
       await w.terminate();
+
       return;
+
     }
 
     worker = w;
 
     let result = [];
 
-    // 横並びのシフト表
+    // 横並びの勤務表
 
-    if(grid) {
+    if(grid){
+
+      // 上下2段の勤務時刻にも対応
 
       await w.setParameters({
-        tessedit_pageseg_mode:"7"
+        tessedit_pageseg_mode:"6"
       });
 
-      for(let i=0; i<n; i++) {
+      for(let i=0;i<n;i++){
 
-        if(id !== scanID) return;
+        if(id!==scanID) return;
 
         progress(
           `${i+1} / ${n} 日を読み取り中`,
@@ -1808,19 +2027,18 @@ async function runScan(auto) {
         canvas.width = 1;
         canvas.height = 1;
 
-        if(id !== scanID) return;
+        if(id!==scanID) return;
 
         result.push({
           date:key(add(date(first),i)),
-          value:clean(r.data.text.replace(/\n/g," "))
+          value:normalizeShift(r.data.text)
         });
+
       }
 
       $("rawArea").hidden = true;
 
-    } else {
-
-      // 日付が縦に並ぶ一覧
+    }else{
 
       await w.setParameters({
         tessedit_pageseg_mode:"6"
@@ -1828,9 +2046,7 @@ async function runScan(auto) {
 
       const texts = [];
 
-      // 動画を複数場面から読み取る
-
-      if(auto) {
+      if(auto){
 
         const duration = vid.duration;
 
@@ -1841,15 +2057,15 @@ async function runScan(auto) {
 
         const times = Array.from(
           {length:count},
-          (_,i) => Math.min(
+          (_,i)=>Math.min(
             Math.max(0,duration-.05),
             (i+.5)*duration/count
           )
         );
 
-        for(let i=0; i<times.length; i++) {
+        for(let i=0;i<times.length;i++){
 
-          if(id !== scanID) return;
+          if(id!==scanID) return;
 
           progress(
             `動画 ${i+1} / ${times.length} 場面を読み取り中`,
@@ -1858,7 +2074,7 @@ async function runScan(auto) {
 
           await seekFrame(times[i]);
 
-          if(id !== scanID) return;
+          if(id!==scanID) return;
 
           const canvas = canvasFor(
             area.x,area.y,area.w,area.h,
@@ -1870,7 +2086,7 @@ async function runScan(auto) {
           canvas.width = 1;
           canvas.height = 1;
 
-          if(id !== scanID) return;
+          if(id!==scanID) return;
 
           texts.push(r.data.text);
 
@@ -1878,11 +2094,12 @@ async function runScan(auto) {
             result,
             parseText(r.data.text,ym)
           );
+
         }
 
-      } else {
+      }else{
 
-        progress("画像の文字を読み取り中…",30);
+        progress("画像の勤務時間を読み取り中…",30);
 
         const canvas = canvasFor(
           area.x,area.y,area.w,area.h,false
@@ -1893,16 +2110,18 @@ async function runScan(auto) {
         canvas.width = 1;
         canvas.height = 1;
 
-        if(id !== scanID) return;
+        if(id!==scanID) return;
 
         texts.push(r.data.text);
 
         result = parseText(r.data.text,ym);
+
       }
 
       $("raw").value = texts.join("\n");
 
       $("rawArea").hidden = false;
+
     }
 
     rows = videoMode
@@ -1913,54 +2132,68 @@ async function runScan(auto) {
 
     progress(
       result.length
-        ? `${result.length}件の候補を読み取りました。内容を確認してください。`
-        : "日付を抽出できませんでした。認識文字や選択範囲を確認してください。",
+        ?`${result.length}件の勤務を読み取りました。時刻を確認してください。`
+        :"日付を抽出できませんでした。認識文字や選択範囲を確認してください。",
       100
     );
 
-  } catch(e) {
+  }catch(e){
 
     console.error(e);
 
-    if(id === scanID) {
+    if(id===scanID){
+
       progress(
         "読み取りに失敗しました。通信環境や画像・動画を確認してください。",
         0
       );
+
     }
 
-  } finally {
+  }finally{
 
-    if(id === scanID) {
+    if(id===scanID){
 
       worker = null;
 
       setBusy(false);
 
-      if(w) {
-        try {
+      if(w){
+
+        try{
           await w.terminate();
-        } catch {}
+        }catch{}
+
       }
+
     }
+
   }
+
 }
 
-// 認識した文字の再抽出
+// 認識文字の再抽出
 
-$("parse").onclick = () => {
+$("parse").onclick = ()=>{
 
   const ym = $("targetMonth").value;
 
-  if(!/^\d{4}-\d{2}$/.test(ym)) {
+  if(!/^\d{4}-\d{2}$/.test(ym)){
     return toast("対象年月を設定してください");
   }
 
-  if(!videoMode && rows.some(r => r.value)) {
-    if(!confirm("現在の候補を置き換えますか？")) return;
+  if(!videoMode && rows.some(r=>r.value)){
+
+    if(!confirm("現在の候補を置き換えますか？")){
+      return;
+    }
+
   }
 
-  const result = parseText($("raw").value,ym);
+  const result = parseText(
+    $("raw").value,
+    ym
+  );
 
   rows = videoMode
     ? mergeCandidates(rows,result)
@@ -1971,15 +2204,15 @@ $("parse").onclick = () => {
 
 // 読み取り結果の編集
 
-function updateSave() {
+function updateSave(){
 
   $("saveRows").disabled =
     busy ||
     !$("confirmed").checked ||
-    !rows.some(r => valid(r.date) && clean(r.value));
+    !rows.some(r=>valid(r.date) && clean(r.value));
 }
 
-function renderRows() {
+function renderRows(){
 
   $("confirmed").checked = false;
 
@@ -1987,63 +2220,110 @@ function renderRows() {
 
   container.replaceChildren();
 
-  rows.forEach((r,i) => {
+  rows.forEach((r,i)=>{
 
     const line = el("div",undefined,"review");
 
     const d = el("input");
+
     d.type = "date";
     d.value = r.date;
     d.disabled = busy;
 
-    d.oninput = () => {
+    d.oninput = ()=>{
+
       r.date = d.value;
+
       $("confirmed").checked = false;
+
       updateSave();
+
     };
 
     const v = el("input");
+
     v.value = r.value;
-    v.placeholder = "勤務内容";
+    v.placeholder = "9:00〜18:00";
     v.disabled = busy;
 
-    v.oninput = () => {
+    const hint = el(
+      "small",
+      timeHint(r.value),
+      "reviewHint"
+    );
+
+    function refreshHint(){
+
+      hint.textContent = timeHint(r.value);
+
+      hint.classList.toggle(
+        "warning",
+        !isOff(r.value) && !shiftTimes(resolve(r.value))
+      );
+
+    }
+
+    v.oninput = ()=>{
+
       r.value = v.value;
+
+      refreshHint();
+
       $("confirmed").checked = false;
+
       updateSave();
+
+    };
+
+    v.onblur = ()=>{
+
+      r.value = normalizeShift(v.value);
+
+      v.value = r.value;
+
+      refreshHint();
+
     };
 
     const del = el("button","×");
 
     del.disabled = busy;
 
-    del.onclick = () => {
+    del.onclick = ()=>{
+
       rows.splice(i,1);
+
       renderRows();
+
     };
 
-    line.append(d,v,del);
+    line.append(d,v,del,hint);
+
+    refreshHint();
 
     container.append(line);
+
   });
 
-  if(!rows.length) {
+  if(!rows.length){
+
     container.append(
       el("small","読み取り結果がここに表示されます。")
     );
+
   }
 
   updateSave();
 }
 
-$("addRow").onclick = () => {
+$("addRow").onclick = ()=>{
 
   const last = rows.at(-1)?.date;
 
   rows.push({
     date:last && valid(last)
-      ? key(add(date(last),1))
-      : key(now()),
+      ?key(add(date(last),1))
+      :key(now()),
     value:""
   });
 
@@ -2054,40 +2334,61 @@ $("confirmed").onchange = updateSave;
 
 // 勤務保存
 
-$("saveRows").onclick = () => {
+$("saveRows").onclick = ()=>{
 
   if(!$("confirmed").checked || busy) return;
 
   const good = rows.filter(
-    r => valid(r.date) && clean(r.value)
+    r=>valid(r.date) && clean(r.value)
   );
 
   if(!good.length) return;
 
-  if(rows.some(r => clean(r.value) && !valid(r.date))) {
+  if(rows.some(r=>clean(r.value) && !valid(r.date))){
+
     return toast("正しくない日付があります");
+
   }
 
-  const dates = good.map(r => r.date);
+  const dates = good.map(r=>r.date);
 
-  if(new Set(dates).size !== dates.length) {
-    return toast("同じ日付の候補が複数あります。正しいものだけ残してください");
+  if(new Set(dates).size!==dates.length){
+
+    return toast(
+      "同じ日付の候補が複数あります。正しいものだけ残してください"
+    );
+
+  }
+
+  const unclear = good.filter(
+    r=>!isOff(r.value) && !shiftTimes(resolve(r.value))
+  );
+
+  if(unclear.length){
+
+    if(!confirm(
+      `${unclear.length}日分の勤務時間が未確定です。このまま保存しますか？`
+    )) return;
+
   }
 
   const conflicts = good.filter(
-    r => store.shifts[r.date] &&
-    store.shifts[r.date] !== clean(r.value)
+    r=>store.shifts[r.date] &&
+    normalizeShift(store.shifts[r.date])!==normalizeShift(r.value)
   );
 
-  if(conflicts.length) {
+  if(conflicts.length){
 
     if(!confirm(
       `${conflicts.length}日分の登録済み勤務を上書きしますか？`
     )) return;
+
   }
 
-  for(const r of good) {
-    store.shifts[r.date] = clean(r.value);
+  for(const r of good){
+
+    store.shifts[r.date] = normalizeShift(r.value);
+
   }
 
   if(!persist()) return;
@@ -2095,6 +2396,7 @@ $("saveRows").onclick = () => {
   rows = [];
 
   renderRows();
+
   show("home");
 
   toast(`${good.length}日分の勤務を保存しました`);
@@ -2102,7 +2404,7 @@ $("saveRows").onclick = () => {
 
 // バックアップ
 
-$("backup").onclick = () => {
+$("backup").onclick = ()=>{
 
   const blob = new Blob(
     [JSON.stringify(store,null,2)],
@@ -2118,14 +2420,14 @@ $("backup").onclick = () => {
 
   a.click();
 
-  setTimeout(() => {
+  setTimeout(()=>{
     URL.revokeObjectURL(url);
   },1000);
 };
 
-$("restore").onchange = async e => {
+$("restore").onchange = async e=>{
 
-  try {
+  try{
 
     const f = e.target.files[0];
 
@@ -2136,62 +2438,75 @@ $("restore").onchange = async e => {
     if(
       !data.shifts ||
       !data.codes ||
-      typeof data.shifts !== "object" ||
-      typeof data.codes !== "object" ||
+      typeof data.shifts!=="object" ||
+      typeof data.codes!=="object" ||
       Array.isArray(data.shifts) ||
       Array.isArray(data.codes)
-    ) {
+    ){
       throw new Error();
     }
 
     if(!Object.entries(data.shifts).every(
-      ([k,v]) => valid(k) && typeof v === "string"
-    )) {
+      ([k,v])=>valid(k) && typeof v==="string"
+    )){
       throw new Error();
     }
 
     if(!Object.values(data.codes).every(
-      v => typeof v === "string"
-    )) {
+      v=>typeof v==="string"
+    )){
       throw new Error();
     }
 
-    if(confirm("バックアップの内容で置き換えますか？")) {
+    if(confirm("バックアップの内容で置き換えますか？")){
 
       store = data;
 
-      if(persist()) {
+      if(persist()){
+
         render();
+
         toast("バックアップを復元しました");
+
       }
+
     }
 
-  } catch {
+  }catch{
+
     toast("バックアップを読み込めませんでした");
+
   }
 
   e.target.value = "";
 };
 
-$("clearAll").onclick = () => {
+$("clearAll").onclick = ()=>{
 
-  if(confirm("すべての勤務データを削除しますか？")) {
+  if(confirm("すべての勤務データを削除しますか？")){
 
     store.shifts = {};
 
-    persist();
-    render();
+    if(persist()){
 
-    toast("勤務データを削除しました");
+      render();
+
+      toast("勤務データを削除しました");
+
+    }
+
   }
+
 };
 
-// 日付が変わった時に表示を更新
+// 日付変更時の自動更新
 
 window.addEventListener("focus",render);
 
-document.addEventListener("visibilitychange",() => {
+document.addEventListener("visibilitychange",()=>{
+
   if(!document.hidden) render();
+
 });
 
 setInterval(render,60000);
